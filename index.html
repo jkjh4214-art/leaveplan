@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>육아휴직 급여 계산기 2026 · 6+6 부모육아휴직·육아기 단축근무 | 리브플랜</title>
 <meta name="description" content="2026년 기준 육아휴직 급여를 월별로 계산합니다. 6+6 부모육아휴직제, 한부모 특례, 부부 배분 비교, 육아기 근로시간 단축 급여까지 한 화면에서. 회원가입 없이 브라우저에서만 계산합니다.">
-<meta name="keywords" content="육아휴직 급여 계산기, 6+6 부모육아휴직제, 육아휴직 급여 2026, 육아기 근로시간 단축 급여, 한부모 육아휴직, 육아휴직 1년 6개월, 부부 육아휴직 배분">
+<meta name="keywords" content="육아휴직 급여 계산기, 6+6 부모육아휴직제, 육아휴직 급여 2026, 육아기 근로시간 단축 급여, 한부모 육아휴직, 육아휴직 1년 6개월, 부부 육아휴직 배분, 육아휴직 분할 사용, 육아휴직 끊어서 쓰기">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="google-site-verification" content="tldR3Ye_xc5_NdtmMdgGuYQ8KIDD53MluiDKv1t4-3Y">
 <meta name="naver-site-verification" content="cfa4a30b9a286ac59415d08c323de349792c9cec">
@@ -107,6 +107,11 @@
       "@type": "Question",
       "name": "육아휴직 후 육아기 단축근무로 이어가면 급여는 어떻게 연결되나요?",
       "acceptedAnswer": { "@type": "Answer", "text": "휴직 급여가 끝나고 단축을 시작한 달부터는 단축 급여로 바뀝니다. 통상임금 300만 원으로 12개월 휴직(2,310만 원) 뒤 주 40→30시간으로 6개월 줄이면, 그 6개월은 정부 지원 월 62만 5,000원에 회사 지급 임금(통상임금 × 30÷40 추정)이 더해집니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "육아휴직을 끊어서 쓰면 급여 구간은 어떻게 정해지나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "같은 자녀에 대한 육아휴직은 각 사용기간을 합산한 누적 개월차로 급여 구간을 정합니다. 5년 전 3개월, 이번 9개월이면 누적 4~12개월차가 되어 4~6개월차 3개월은 상한 200만 원, 7~12개월차 6개월은 상한 160만 원이 적용됩니다. 통상임금 300만 원이면 200×3 + 160×6 = 1,560만 원입니다." }
     },
     {
       "@type": "Question",
@@ -218,6 +223,14 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
               </div>
             </div>
             <div class="field">
+              <label for="s-prior" data-i18n="common.priorMonths">이미 사용한 개월</label>
+              <div class="input-row">
+                <input id="s-prior" name="prior" type="number" min="0" max="17" step="1" inputmode="numeric" value="0" aria-describedby="s-prior-help">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+              <p class="help" id="s-prior-help" data-i18n="common.priorMonthsHelp">같은 자녀에게 예전에 쓴 육아휴직도 급여 구간(1~3·4~6·7개월~)에 합산됩니다. 처음 쓰면 0.</p>
+            </div>
+            <div class="field">
               <label class="check" for="s-single">
                 <input id="s-single" type="checkbox">
                 <span><strong data-i18n="single.singleParent">한부모 근로자</strong> — <span data-i18n="single.singleParentHelp">한부모는 첫 3개월 상한이 300만 원으로 높습니다.</span></span>
@@ -257,6 +270,14 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
                 <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
               </div>
             </div>
+            <div class="field">
+              <label for="c-mom-prior" data-i18n="common.priorMonths">이미 사용한 개월</label>
+              <div class="input-row">
+                <input id="c-mom-prior" type="number" min="0" max="17" step="1" inputmode="numeric" value="0" aria-describedby="c-prior-help">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+              <p class="help" id="c-prior-help" data-i18n="common.priorMonthsHelp">같은 자녀에게 예전에 쓴 육아휴직도 급여 구간(1~3·4~6·7개월~)에 합산됩니다. 처음 쓰면 0.</p>
+            </div>
             <hr>
             <h3 data-i18n="couple.dad">아빠(또는 부모 2)</h3>
             <div class="field">
@@ -270,6 +291,13 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
               <label for="c-dad-months" data-i18n="common.months">사용 개월</label>
               <div class="input-row">
                 <input id="c-dad-months" type="number" min="0" max="18" step="1" inputmode="numeric" value="6">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="c-dad-prior" data-i18n="common.priorMonths">이미 사용한 개월</label>
+              <div class="input-row">
+                <input id="c-dad-prior" type="number" min="0" max="17" step="1" inputmode="numeric" value="0" aria-describedby="c-prior-help">
                 <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
               </div>
             </div>
@@ -371,6 +399,14 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
               </div>
             </div>
             <div class="field">
+              <label for="p-mom-prior" data-i18n="common.priorMonths">이미 사용한 개월</label>
+              <div class="input-row">
+                <input id="p-mom-prior" type="number" min="0" max="17" step="1" inputmode="numeric" value="0" aria-describedby="p-prior-help">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+              <p class="help" id="p-prior-help" data-i18n="common.priorMonthsHelp">같은 자녀에게 예전에 쓴 육아휴직도 급여 구간(1~3·4~6·7개월~)에 합산됩니다. 처음 쓰면 0.</p>
+            </div>
+            <div class="field">
               <label for="p-mom-reduce" data-i18n="plan.momReduce">이어서 단축근무 개월</label>
               <div class="input-row">
                 <input id="p-mom-reduce" type="number" min="0" max="36" step="1" inputmode="numeric" value="6">
@@ -404,6 +440,13 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
               <label for="p-dad-leave" data-i18n="plan.dadLeave">부모 2 휴직 개월</label>
               <div class="input-row">
                 <input id="p-dad-leave" type="number" min="0" max="18" step="1" inputmode="numeric" value="0">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-dad-prior" data-i18n="common.priorMonths">이미 사용한 개월</label>
+              <div class="input-row">
+                <input id="p-dad-prior" type="number" min="0" max="17" step="1" inputmode="numeric" value="0" aria-describedby="p-prior-help">
                 <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
               </div>
             </div>
@@ -503,7 +546,11 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
           원칙적으로 한 사람이 같은 자녀에 대해 휴직과 단축근무를 동시에 쓰지는 않습니다. 휴직을 마치고 복직한 뒤 단축근무를 신청하는 순서이므로, 두 급여가 겹치는 달은 없습니다. 또 단축 급여는 회사에서 받는 임금과 합쳐 통상임금을 넘으면 초과분이 차감되므로, 회사 지급 임금을 비워 두면 통상임금 × 단축 후 시간 ÷ 단축 전 시간으로 추정해 계산합니다.
         </div>
 
-        <h3>6. 이 계산기가 하지 않는 것</h3>
+        <h3>6. 육아휴직을 끊어서 쓸 때(분할 사용) 급여 구간 매칭 기준</h3>
+        <p>같은 자녀에 대해 육아휴직을 나눠 쓰면, <strong>각 사용기간을 합산한 누적 개월차</strong>로 급여 구간을 정합니다(고용보험법 시행령 제95조 제2항). 그래서 5년 전에 3개월을 쓰고 이번에 9개월을 쓰면, 이번 회차는 1~9개월차가 아니라 <strong>누적 4~12개월차</strong>로 계산됩니다. 4~6개월차에 해당하는 이번 첫 3개월은 통상임금 100%·상한 200만 원, 7~12개월차 6개월은 통상임금 80%·상한 160만 원입니다. 통상임금이 300만 원 이상이면 200×3 + 160×6 = <strong>1,560만 원</strong>입니다.</p>
+        <p>상한액은 실제 사용 시점의 법령을 따릅니다. 2025년 1월 1일 이후에 사용하는 잔여 기간분은 2025~2026년 상한(4~6개월차 200만 원, 7개월째부터 160만 원, 사후지급금 폐지)이 적용됩니다. 한부모 특례의 300만 원 상한도 누적 1~3개월차에만 적용되므로, 이미 3개월을 쓴 뒤라면 이번 회차에는 300만 원 상한이 나오지 않습니다. 6+6 부모육아휴직제의 올라간 상한도 누적 개월차를 기준으로 적용됩니다(이미 2개월을 쓴 뒤라면 이번 1개월차는 누적 3개월차 상한). 각 탭의 <strong>‘이미 사용한 개월’</strong>에 그 개월 수를 넣으면 누적 구간으로 자동 매칭됩니다.</p>
+
+        <h3>7. 이 계산기가 하지 않는 것</h3>
         <ul>
           <li><strong>한 달을 다 채우지 못한 휴직의 일할 계산</strong> — 월 금액을 그 달 일수로 나눠 쓰는 방식은 반영하지 않습니다.</li>
           <li><strong>휴직 중 회사에서 받는 금품에 따른 감액</strong> — 육아휴직 급여에서는 반영하지 않습니다(단축 급여에서는 반영).</li>
@@ -546,7 +593,11 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
         <h3>5. Linking parental leave to reduced hours</h3>
         <p>Leave pay stops and reduced-hours benefit starts in the month the reduced schedule begins. Both use the same ordinary wage but different formulas: leave pay applies the 100%/80% rates with the 2.5m/2.0m/1.6m caps, while the reduced-hours benefit pays a share of the hours cut with its own caps (₩2.5m for the first 10 hours, ₩1.6m beyond). The “Leave → reduced hours” tab shows the two periods together as a monthly household cash flow — for example, 12 months of leave at a ₩3.0m wage (₩23.1m) followed by 6 months at 40→30 hours (₩625,000 of benefit plus the employer’s pay).</p>
 
-        <h3>6. What this tool does not do</h3>
+        <h3>6. Splitting parental leave across periods</h3>
+        <p>When leave for the same child is split, the pay bands follow the <strong>cumulative months</strong> across all periods (Enforcement Decree of the Employment Insurance Act, art. 95(2)). Three months taken five years ago plus nine months now are paid as cumulative months 4–12: the first three at the month 4–6 cap (100%, ₩2.0m) and the remaining six at the month 7+ cap (80%, ₩1.6m) — ₩15.6m in total at a ₩3.0m wage.</p>
+        <p>Caps follow the rules in force when the leave is taken: leave from 1 January 2025 uses the 2025–2026 caps (₩2.0m for months 4–6, ₩1.6m from month 7, no deferred payment). The single-parent ₩3.0m cap applies only to cumulative months 1–3, and the raised 6+6 caps also follow cumulative months. Enter the months already taken in “Months already used” on any tab.</p>
+
+        <h3>7. What this tool does not do</h3>
         <ul>
           <li>Partial-month (daily) proration.</li>
           <li>Deductions for money received from the employer during parental leave.</li>
@@ -598,6 +649,10 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
           <div class="answer"><p>휴직 급여가 끝나고 단축을 시작한 달부터는 단축 급여로 바뀝니다. 통상임금 300만 원으로 12개월 휴직(2,310만 원) 뒤 주 40→30시간으로 6개월 줄이면, 그 6개월은 정부 지원 62만 5,000원에 회사 지급 임금(통상임금 × 30÷40 = 225만 원 추정)이 더해집니다. ‘휴직 → 단축 플랜’ 탭에서 두 기간을 월별로 한 번에 계산할 수 있습니다.</p></div>
         </details>
         <details class="faq">
+          <summary>5년 전에 3개월, 이번에 9개월 쓰면 급여는 어떻게 계산되나요?</summary>
+          <div class="answer"><p>같은 자녀에 대한 육아휴직은 기간을 합산해 급여 구간을 정합니다. 누적 4~12개월차가 되므로, 4~6개월차 3개월은 상한 200만 원(통상임금 100%), 7~12개월차 6개월은 상한 160만 원(통상임금 80%)입니다. 통상임금이 300만 원이면 200×3 + 160×6 = 1,560만 원입니다. ‘이미 사용한 개월’에 3을 넣으면 그대로 계산됩니다.</p></div>
+        </details>
+        <details class="faq">
           <summary>육아휴직 급여에 세금이 붙나요?</summary>
           <div class="answer"><p>육아휴직 급여와 단축 급여는 소득세법상 비과세입니다. 다만 휴직 중 회사에서 별도로 받는 금품은 과세될 수 있고, 4대보험료는 별도로 확인해야 합니다.</p></div>
         </details>
@@ -626,6 +681,10 @@ gtag('config', 'G-3ELPQWRYY4', { anonymize_ip: true });
         <details class="faq">
           <summary>Is the ordinary wage the same as my monthly salary?</summary>
           <div class="answer"><p>No. It is base pay plus fixed, regularly paid allowances. Bonuses and variable pay may be excluded, so use the figure your employer calculates.</p></div>
+        </details>
+        <details class="faq">
+          <summary>I took 3 months five years ago and 9 months now — how is the pay calculated?</summary>
+          <div class="answer"><p>Leave for the same child is added together to set the pay bands. This period counts as cumulative months 4–12: three months at the 4–6 cap (100%, ₩2.0m) and six months at the 7+ cap (80%, ₩1.6m) — ₩15.6m at a ₩3.0m wage. Enter 3 in “Months already used”.</p></div>
         </details>
         <details class="faq">
           <summary>Is leave pay taxed?</summary>
