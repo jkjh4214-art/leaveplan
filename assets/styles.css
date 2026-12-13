@@ -279,6 +279,13 @@ input[type="range"] { width: 100%; accent-color: var(--brand); margin: 6px 0 0; 
 .kpi.hero-kpi { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 24%, transparent); }
 .kpi.hero-kpi .kpi-value { color: var(--brand-ink); font-size: 1.75rem; }
 
+/* ── 결과 도구(요약 복사) ───────────────────────────── */
+.result-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.result-tools .btn { display: inline-flex; align-items: center; gap: 6px; }
+.result-tools .btn svg { width: 15px; height: 15px; flex: none; }
+.result-tools .btn.is-copied { background: var(--brand-ink); }
+.result-tools-hint { font-size: .78rem; color: var(--ink-3); }
+
 .flag {
   display: flex; gap: 9px; font-size: .84rem; padding: 10px 12px; border-radius: 10px;
   margin-bottom: 10px; line-height: 1.55;
@@ -397,7 +404,7 @@ details.faq .answer p:last-child { margin-bottom: 0; }
 @media print {
   :root { --bg: #fff; --surface: #fff; --surface-2: #f7f7f7; --shadow: none; --shadow-sm: none; }
   .site-header, .hero-actions, .tabs, .form-actions, .header-nav, .skip-link,
-  details.faq, .guide, .site-footer .footer-grid > div:last-child { display: none !important; }
+  .result-tools, details.faq, .guide, .site-footer .footer-grid > div:last-child { display: none !important; }
   body { font-size: 11pt; }
   .layout { grid-template-columns: 1fr; }
   .card { border: 1px solid #ccc; break-inside: avoid; box-shadow: none; }

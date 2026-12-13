@@ -286,6 +286,7 @@
     var hasCap = plan.rows.some(function (r) { return r.cappedBy === 'cap'; });
 
     var html = '';
+    html += resultTools('single');
     html += '<div class="kpis">';
     html += kpi(t('common.totalAmount'), manText(plan.totalWon) + '<small>' + manUnit() + '</small>', money(plan.totalWon), true);
     html += kpi(t('common.perMonthAvg'), manText(plan.avgWon) + '<small>' + manUnit() + '</small>', '');
@@ -369,6 +370,7 @@
     });
 
     var html = '';
+    html += resultTools('couple');
     html += '<div class="kpis">';
     html += kpi(t('couple.householdTotal'), manText(plan.householdTotalWon) + '<small>' + manUnit() + '</small>', money(plan.householdTotalWon), true);
     html += kpi(t('couple.momTotal'), manText(plan.mom.totalWon) + '<small>' + manUnit() + '</small>', c.momMonths + t('common.monthsUnit'));
@@ -448,6 +450,7 @@
     }
 
     var html = '';
+    html += resultTools('reduce');
     html += '<div class="kpis">';
     html += kpi(t('reduce.govTitle'), manText(plan.govWon) + '<small>' + manUnit() + '</small>', money(plan.govWon), true);
     html += kpi(t('reduce.companyTitle'), manText(plan.companyWon) + '<small>' + manUnit() + '</small>', '');
@@ -489,30 +492,10 @@
       return;
     }
 
-    // 두 사람이 함께 쓰는 개월만큼 6+6 상한을 반영한다.
-    var commonMonths = (p.momLeave > 0 && p.dadLeave > 0)
-      ? Math.min(p.momLeave, p.dadLeave, 6) : 0;
-    var momLeavePlan = E.leavePlan({ wageWon: p.momWage * 10000, months: p.momLeave, use666: true, commonMonths: commonMonths });
-    var dadLeavePlan = E.leavePlan({ wageWon: p.dadWage * 10000, months: p.dadLeave, use666: true, commonMonths: commonMonths });
-
-    var tl = E.householdTimeline({
-      mom: {
-        wageWon: p.momWage * 10000,
-        leaveMonths: p.momLeave,
-        leaveRows: momLeavePlan.rows,
-        startMonth: p.momStart || 1,
-        reduction: p.momReduce > 0 ? { afterHours: p.momAfter, beforeHours: 40, months: p.momReduce } : null
-      },
-      dad: {
-        wageWon: p.dadWage * 10000,
-        leaveMonths: p.dadLeave,
-        leaveRows: dadLeavePlan.rows,
-        startMonth: p.dadStart || 1,
-        reduction: null
-      }
-    });
+    var tl = planCalc().timeline;
 
     var html = '';
+    html += resultTools('plan');
     html += '<div class="kpis">';
     html += kpi(t('plan.totalIncome'), manText(tl.totalHouseholdWon) + '<small>' + manUnit() + '</small>', money(tl.totalHouseholdWon), true);
     html += kpi(t('plan.baseline'), manText(tl.baselineWon) + '<small>' + manUnit() + '</small>', '');
@@ -628,11 +611,15 @@
     } catch (err) { return null; }
   }
 
-  function copyLink() {
+  function shareUrl() {
     var base = location.origin && location.origin !== 'null'
       ? location.origin + location.pathname
       : location.href.split('#')[0];
-    var url = base + '#s=' + encodeState();
+    return base + '#s=' + encodeState();
+  }
+
+  function copyLink() {
+    var url = shareUrl();
     var done = function () {
       var st = $('#share-status');
       if (st) st.textContent = t('common.copyDone');
@@ -663,6 +650,183 @@
     st.textContent = msg;
     if (flashTimer) clearTimeout(flashTimer);
     flashTimer = setTimeout(function () { st.textContent = ''; }, 2600);
+  }
+
+  /* ── 결과 요약 복사 ───────────────────────────────── */
+  /* 카톡·맘카페·부부 대화에 그대로 붙여넣을 수 있는 요약.
+     개인 입력값은 화면에만 쓰고 GA4로는 보내지 않는다(탭 이름만). */
+
+  function manWon(won, digits) {
+    var d = digits === undefined ? 1 : digits;
+    if (state.lang === 'en') return money(won);
+    return E.formatMan(won, d).replace(/\.0$/, '') + '만 원';
+  }
+  function monthLabel(m) { return state.lang === 'en' ? 'Month ' + m : m + '개월차'; }
+  function moLabel(n) { return state.lang === 'en' ? n + ' months' : n + '개월'; }
+  function hrLabel(n) { return state.lang === 'en' ? n + ' hrs' : n + '시간'; }
+  function lowestRow(rows, key) {
+    var best = rows[0];
+    rows.forEach(function (r) { if (r[key] < best[key]) best = r; });
+    return best;
+  }
+  function summaryLine(label, value) { return '· ' + label + ': ' + value; }
+
+  function resultTools(tab) {
+    return '<div class="result-tools">' +
+      '<button class="btn btn-primary btn-sm" type="button" data-action="copy-summary" data-tab="' + tab + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h8"></path></svg>' +
+      '<span>' + esc(t('copy.summary')) + '</span></button>' +
+      '<span class="result-tools-hint">' + esc(t('copy.summaryHint')) + '</span>' +
+      '</div>';
+  }
+
+  function planCalc() {
+    var p = state.plan;
+    // 두 사람이 함께 쓰는 개월만큼 6+6 상한을 반영한다.
+    var commonMonths = (p.momLeave > 0 && p.dadLeave > 0)
+      ? Math.min(p.momLeave, p.dadLeave, 6) : 0;
+    var momLeavePlan = E.leavePlan({ wageWon: p.momWage * 10000, months: p.momLeave, use666: true, commonMonths: commonMonths });
+    var dadLeavePlan = E.leavePlan({ wageWon: p.dadWage * 10000, months: p.dadLeave, use666: true, commonMonths: commonMonths });
+    var tl = E.householdTimeline({
+      mom: {
+        wageWon: p.momWage * 10000,
+        leaveMonths: p.momLeave,
+        leaveRows: momLeavePlan.rows,
+        startMonth: p.momStart || 1,
+        reduction: p.momReduce > 0 ? { afterHours: p.momAfter, beforeHours: 40, months: p.momReduce } : null
+      },
+      dad: {
+        wageWon: p.dadWage * 10000,
+        leaveMonths: p.dadLeave,
+        leaveRows: dadLeavePlan.rows,
+        startMonth: p.dadStart || 1,
+        reduction: null
+      }
+    });
+    return { momLeavePlan: momLeavePlan, dadLeavePlan: dadLeavePlan, timeline: tl };
+  }
+
+  function summaryText(tab) {
+    tab = tab || state.tab;
+    var lines = [];
+
+    if (tab === 'single') {
+      var s = state.single;
+      if (!(s.wage >= 1) || !(s.months >= 1)) return '';
+      var months = Math.min(18, Math.round(s.months));
+      var plan = E.leavePlan({ wageWon: s.wage * 10000, months: months, isSingleParent: s.single });
+      var low = lowestRow(plan.rows, 'amountWon');
+      lines.push(t('summary.singleTitle'));
+      lines.push(summaryLine(t('summary.cond'),
+        t('summary.wage') + ' ' + manWon(s.wage * 10000, 0) + ' · ' + moLabel(months) +
+        ' · ' + (s.single ? t('summary.singleParent') : t('summary.notSingleParent'))));
+      lines.push(summaryLine(t('common.totalAmount'), manWon(plan.totalWon) + ' (' + money(plan.totalWon) + ')'));
+      lines.push(summaryLine(t('common.perMonthAvg'),
+        manWon(plan.avgWon) + ' · ' + t('common.replacement') + ' ' + pct(plan.replacement, 1)));
+      lines.push(summaryLine(t('summary.minMonth'), monthLabel(low.month) + ' ' + manWon(low.amountWon)));
+    } else if (tab === 'couple') {
+      var c = state.couple;
+      if (!(c.momWage >= 1) || !(c.dadWage >= 1)) return '';
+      var cplan = E.couplePlan({
+        mom: { wageWon: c.momWage * 10000, months: c.momMonths },
+        dad: { wageWon: c.dadWage * 10000, months: c.dadMonths }
+      });
+      lines.push(t('summary.coupleTitle'));
+      lines.push(summaryLine(t('summary.cond'),
+        t('couple.momMonthsShort') + ' ' + manWon(c.momWage * 10000, 0) + ' · ' + moLabel(Math.round(c.momMonths)) +
+        ' / ' + t('couple.dadMonthsShort') + ' ' + manWon(c.dadWage * 10000, 0) + ' · ' + moLabel(Math.round(c.dadMonths))));
+      lines.push(summaryLine(t('couple.householdTotal'),
+        manWon(cplan.householdTotalWon) + ' (' + money(cplan.householdTotalWon) + ')'));
+      lines.push(summaryLine(t('couple.momTotal') + ' / ' + t('couple.dadTotal'),
+        manWon(cplan.mom.totalWon) + ' / ' + manWon(cplan.dad.totalWon)));
+      if (cplan.commonMonths > 0) {
+        lines.push(summaryLine(t('couple.common'), moLabel(cplan.commonMonths)));
+      }
+      var total = Math.round(c.total);
+      if (total >= 1) {
+        var res = E.bestSplits({ totalMonths: total, momWageWon: c.momWage * 10000, dadWageWon: c.dadWage * 10000 });
+        if (res.sorted.length) {
+          var best = res.sorted[0];
+          lines.push(summaryLine(t('couple.bestTitle'),
+            t('couple.momMonthsShort') + ' ' + best.momMonths + ' / ' + t('couple.dadMonthsShort') + ' ' + best.dadMonths +
+            ' → ' + manWon(best.householdWon)));
+          if (res.spreadWon > 0) lines.push(summaryLine(t('couple.spread'), manWon(res.spreadWon)));
+        }
+      }
+    } else if (tab === 'reduce') {
+      var r = state.reduce;
+      if (!(r.wage >= 1)) return '';
+      var rplan = E.reductionPlan({
+        wageWon: r.wage * 10000,
+        beforeHours: r.before,
+        afterHours: r.after,
+        companyPayWon: r.company === '' ? undefined : r.company * 10000
+      });
+      if (!rplan.valid) return '';
+      lines.push(t('summary.reduceTitle'));
+      lines.push(summaryLine(t('summary.cond'),
+        t('summary.wage') + ' ' + manWon(r.wage * 10000, 0) + ' · ' + r.before + '→' + hrLabel(r.after) +
+        (rplan.capped ? ' · ' + t('reduce.deducted') : '')));
+      lines.push(summaryLine(t('reduce.govTitle'), manWon(rplan.govWon) + ' (' + money(rplan.govWon) + ') / ' + t('common.month')));
+      lines.push(summaryLine(t('reduce.companyTitle'), manWon(rplan.companyWon)));
+      lines.push(summaryLine(t('reduce.totalTitle'), manWon(rplan.totalWon) + ' · ' + t('reduce.ratioTitle') + ' ' + pct(rplan.ratio, 1)));
+    } else {
+      var p = state.plan;
+      if (!(p.momWage >= 1) || !(p.dadWage >= 1)) return '';
+      if (p.momReduce > 0 && (p.momAfter < 15 || p.momAfter > 35)) return '';
+      var calc = planCalc();
+      var tl = calc.timeline;
+      var lowRow = lowestRow(tl.rows, 'householdWon');
+      lines.push(t('summary.planTitle'));
+      lines.push(summaryLine(t('summary.cond'),
+        t('plan.mom') + ' ' + manWon(p.momWage * 10000, 0) + ' · ' + t('plan.momLeave') + ' ' + moLabel(p.momLeave) +
+        (p.momReduce > 0 ? ' + ' + t('plan.phaseReduce') + ' ' + moLabel(p.momReduce) + ' (' + hrLabel(p.momAfter) + ')' : '') +
+        ' / ' + t('plan.dad') + ' ' + manWon(p.dadWage * 10000, 0) + ' · ' + t('plan.dadLeave') + ' ' + moLabel(p.dadLeave)));
+      lines.push(summaryLine(t('plan.totalIncome'), manWon(tl.totalHouseholdWon) + ' (' + money(tl.totalHouseholdWon) + ')'));
+      lines.push(summaryLine(t('plan.baseline') + ' / ' + t('plan.gap'),
+        manWon(tl.baselineWon) + ' / ' + manWon(tl.gapWon)));
+      lines.push(summaryLine(t('plan.minMonth'), monthLabel(lowRow.month) + ' ' + manWon(tl.minWon)));
+    }
+
+    if (!lines.length) return '';
+    lines.push(summaryLine(t('summary.link'), shareUrl()));
+    lines.push(t('summary.note'));
+    return lines.join('\n');
+  }
+
+  var copyTimer = null;
+  function showCopied(tab) {
+    var btn = $('[data-action="copy-summary"][data-tab="' + tab + '"]');
+    if (btn) {
+      var label = btn.querySelector('span');
+      if (label) {
+        if (!label.getAttribute('data-label')) label.setAttribute('data-label', label.textContent);
+        label.textContent = t('copy.summaryDone');
+        btn.classList.add('is-copied');
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () {
+          label.textContent = label.getAttribute('data-label') || t('copy.summary');
+          btn.classList.remove('is-copied');
+        }, 2400);
+      }
+    }
+    flash(t('copy.summaryDone'));
+  }
+
+  function copySummary(tab) {
+    tab = tab || state.tab;
+    var text = summaryText(tab);
+    if (!text) return;
+    var done = function () {
+      showCopied(tab);
+      track('copy_summary_click', { tab: tab });
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
   }
 
   /* ── 테마 ─────────────────────────────────────────── */
@@ -742,6 +906,7 @@
       if (!btn) return;
       var action = btn.getAttribute('data-action');
       if (action === 'copy-link') copyLink();
+      if (action === 'copy-summary') copySummary(btn.getAttribute('data-tab') || state.tab);
       if (action === 'print') { track('print_click', { tab: state.tab }); window.print(); }
     });
 
@@ -805,7 +970,9 @@
       render: render,
       selectTab: selectTab,
       read: readForms,
-      applyI18n: applyI18n
+      applyI18n: applyI18n,
+      summary: summaryText,
+      copySummary: copySummary
     };
   }
 })();
