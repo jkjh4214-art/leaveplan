@@ -320,6 +320,7 @@ tr.row-special:hover td { background: var(--brand-soft); }
   padding: 1px 6px; border-radius: 5px; background: var(--brand); color: #fff; vertical-align: 1px;
 }
 .tag-muted { background: var(--bg-soft); color: var(--ink-3); border: 1px solid var(--line); }
+.month-note { font-size: .74rem; color: var(--ink-3); white-space: nowrap; }
 .tfoot td { font-weight: 700; background: var(--surface-2); border-top: 2px solid var(--line-strong); }
 
 /* ── 차트 ─────────────────────────────────────────────── */

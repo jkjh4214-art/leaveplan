@@ -14,12 +14,12 @@
     tab: 'single',
     lang: 'ko',
     theme: 'auto',
-    single: { wage: 300, months: 12, single: false },
-    couple: { momWage: 300, momMonths: 6, dadWage: 400, dadMonths: 6, total: 12 },
+    single: { wage: 300, months: 12, prior: 0, single: false },
+    couple: { momWage: 300, momMonths: 6, momPrior: 0, dadWage: 400, dadMonths: 6, dadPrior: 0, total: 12 },
     reduce: { wage: 300, before: 40, after: 30, company: '' },
     plan: {
-      momWage: 300, momLeave: 12, momReduce: 6, momAfter: 30,
-      dadWage: 400, dadLeave: 0, momStart: 1, dadStart: 7
+      momWage: 300, momLeave: 12, momPrior: 0, momReduce: 6, momAfter: 30,
+      dadWage: 400, dadLeave: 0, dadPrior: 0, momStart: 1, dadStart: 7
     }
   };
 
@@ -31,6 +31,23 @@
     return d[key] !== undefined ? d[key] : (DICT.ko[key] !== undefined ? DICT.ko[key] : key);
   }
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  // {name} 자리에 값을 넣어 문장을 만든다.
+  function tf(key, vars) {
+    var s = t(key);
+    Object.keys(vars || {}).forEach(function (k) {
+      s = s.split('{' + k + '}').join(String(vars[k]));
+    });
+    return s;
+  }
+  function priorBadge(prior, cumStart, cumEnd) {
+    return tf('prior.badge', { n: prior, a: cumStart, b: cumEnd });
+  }
+  function monthCellLabel(row) {
+    var cum = row.cumMonth || row.month;
+    if (cum === row.month) return esc(String(row.month));
+    return esc(tf('table.cumOnly', { cum: cum })) + ' <span class="month-note">' +
+      esc(tf('table.thisOnly', { cur: row.month })) + '</span>';
+  }
 
   /* ── 방문 통계 (GA4) ────────────────────────────────
      입력값(임금·개월)은 절대 보내지 않는다. 어떤 화면을 열었고
@@ -127,13 +144,16 @@
     state.single = {
       wage: num($('#s-wage').value),
       months: num($('#s-months').value),
+      prior: num($('#s-prior').value),
       single: $('#s-single').checked
     };
     state.couple = {
       momWage: num($('#c-mom-wage').value),
       momMonths: num($('#c-mom-months').value),
+      momPrior: num($('#c-mom-prior').value),
       dadWage: num($('#c-dad-wage').value),
       dadMonths: num($('#c-dad-months').value),
+      dadPrior: num($('#c-dad-prior').value),
       total: num($('#c-total-months').value)
     };
     state.reduce = {
@@ -145,10 +165,12 @@
     state.plan = {
       momWage: num($('#p-mom-wage').value),
       momLeave: num($('#p-mom-leave').value),
+      momPrior: num($('#p-mom-prior').value),
       momReduce: num($('#p-mom-reduce').value),
       momAfter: num($('#p-mom-after').value),
       dadWage: num($('#p-dad-wage').value),
       dadLeave: num($('#p-dad-leave').value),
+      dadPrior: num($('#p-dad-prior').value),
       momStart: num($('#p-mom-start').value),
       dadStart: num($('#p-dad-start').value)
     };
@@ -157,12 +179,15 @@
   function writeForms() {
     $('#s-wage').value = state.single.wage;
     $('#s-months').value = state.single.months;
+    $('#s-prior').value = state.single.prior;
     $('#s-single').checked = !!state.single.single;
 
     $('#c-mom-wage').value = state.couple.momWage;
     $('#c-mom-months').value = state.couple.momMonths;
+    $('#c-mom-prior').value = state.couple.momPrior;
     $('#c-dad-wage').value = state.couple.dadWage;
     $('#c-dad-months').value = state.couple.dadMonths;
+    $('#c-dad-prior').value = state.couple.dadPrior;
     $('#c-total-months').value = state.couple.total;
 
     $('#r-wage').value = state.reduce.wage;
@@ -172,10 +197,12 @@
 
     $('#p-mom-wage').value = state.plan.momWage;
     $('#p-mom-leave').value = state.plan.momLeave;
+    $('#p-mom-prior').value = state.plan.momPrior;
     $('#p-mom-reduce').value = state.plan.momReduce;
     $('#p-mom-after').value = state.plan.momAfter;
     $('#p-dad-wage').value = state.plan.dadWage;
     $('#p-dad-leave').value = state.plan.dadLeave;
+    $('#p-dad-prior').value = state.plan.dadPrior;
     $('#p-mom-start').value = state.plan.momStart;
     $('#p-dad-start').value = state.plan.dadStart;
   }
@@ -276,9 +303,11 @@
     if (!(s.wage >= 1)) { out.innerHTML = flag('error', esc(t('common.invalidWage'))); return; }
     if (!(s.months >= 1)) { out.innerHTML = flag('error', esc(t('common.invalidMonths'))); return; }
     var months = Math.min(18, Math.round(s.months));
+    var prior = Math.min(17, Math.max(0, Math.round(s.prior)));
     var plan = E.leavePlan({
       wageWon: s.wage * 10000,
       months: months,
+      priorMonths: prior,
       isSingleParent: s.single
     });
 
@@ -294,6 +323,11 @@
     html += '</div>';
 
     if (s.months > 18) html += flag('warn', esc(t('common.monthsClamped')));
+    if (prior + Math.round(s.months) > 18) {
+      html += flag('warn', esc(tf('common.priorClamped', { n: plan.months })));
+    }
+    if (prior > 0) html += flag('info', esc(priorBadge(prior, plan.cumStart, plan.cumEnd)));
+    if (s.single) html += flag('info', esc(t('single.limitNote')));
     if (hasFloor) html += flag('info', esc(t('single.tipFloor')));
     if (hasCap) html += flag('info', esc(t('single.tipCap')));
 
@@ -316,7 +350,7 @@
     plan.rows.forEach(function (r) {
       var cls = r.special ? ' class="row-special"' : '';
       html += '<tr' + cls + '>';
-      html += '<td>' + r.month + (r.special ? ' <span class="tag">' + esc(t('table.special')) + '</span>' : '') + '</td>';
+      html += '<td>' + monthCellLabel(r) + (r.special ? ' <span class="tag">' + esc(t('table.special')) + '</span>' : '') + '</td>';
       html += '<td>' + pct(r.rate) + '</td>';
       html += '<td class="num">' + amountCell(r.baseWon) + '</td>';
       html += '<td class="num">' + amountCell(r.capWon) + '</td>';
@@ -336,6 +370,9 @@
   function parentTable(plan, title) {
     var html = '<div class="card">';
     html += '<h3>' + esc(title) + '</h3>';
+    if (plan.priorMonths > 0) {
+      html += '<p class="card-sub">' + esc(priorBadge(plan.priorMonths, plan.cumStart, plan.cumEnd)) + '</p>';
+    }
     if (!plan.rows.length) {
       html += '<p class="help">' + esc(t('couple.flagNoLeave')) + '</p></div>';
       return html;
@@ -347,7 +384,7 @@
     html += '</tr></thead><tbody>';
     plan.rows.forEach(function (r) {
       html += '<tr' + (r.special ? ' class="row-special"' : '') + '>';
-      html += '<td>' + r.month + (r.special ? ' <span class="tag">' + esc(t('table.special')) + '</span>' : '') + '</td>';
+      html += '<td>' + monthCellLabel(r) + (r.special ? ' <span class="tag">' + esc(t('table.special')) + '</span>' : '') + '</td>';
       html += '<td class="num">' + amountCell(r.capWon) + '</td>';
       html += '<td class="num">' + amountCell(r.amountWon) + '</td>';
       html += '</tr>';
@@ -365,16 +402,18 @@
       return;
     }
     var plan = E.couplePlan({
-      mom: { wageWon: c.momWage * 10000, months: c.momMonths },
-      dad: { wageWon: c.dadWage * 10000, months: c.dadMonths }
+      mom: { wageWon: c.momWage * 10000, months: c.momMonths, priorMonths: c.momPrior },
+      dad: { wageWon: c.dadWage * 10000, months: c.dadMonths, priorMonths: c.dadPrior }
     });
 
     var html = '';
     html += resultTools('couple');
     html += '<div class="kpis">';
     html += kpi(t('couple.householdTotal'), manText(plan.householdTotalWon) + '<small>' + manUnit() + '</small>', money(plan.householdTotalWon), true);
-    html += kpi(t('couple.momTotal'), manText(plan.mom.totalWon) + '<small>' + manUnit() + '</small>', c.momMonths + t('common.monthsUnit'));
-    html += kpi(t('couple.dadTotal'), manText(plan.dad.totalWon) + '<small>' + manUnit() + '</small>', c.dadMonths + t('common.monthsUnit'));
+    html += kpi(t('couple.momTotal'), manText(plan.mom.totalWon) + '<small>' + manUnit() + '</small>',
+      (c.momPrior > 0 ? t('table.cumulative') + ' ' : '') + (c.momPrior + c.momMonths) + t('common.monthsUnit'));
+    html += kpi(t('couple.dadTotal'), manText(plan.dad.totalWon) + '<small>' + manUnit() + '</small>',
+      (c.dadPrior > 0 ? t('table.cumulative') + ' ' : '') + (c.dadPrior + c.dadMonths) + t('common.monthsUnit'));
     html += '</div>';
 
     if (plan.flags.noLeave) html += flag('warn', esc(t('couple.flagNoLeave')));
@@ -399,7 +438,9 @@
       var res = E.bestSplits({
         totalMonths: total,
         momWageWon: c.momWage * 10000,
-        dadWageWon: c.dadWage * 10000
+        dadWageWon: c.dadWage * 10000,
+        momPriorMonths: c.momPrior,
+        dadPriorMonths: c.dadPrior
       });
       if (!res.sorted.length) {
         html += flag('warn', esc(t('couple.infeasible')));
@@ -492,16 +533,28 @@
       return;
     }
 
-    var tl = planCalc().timeline;
+    var calc = planCalc();
+    var tl = calc.timeline;
 
     var html = '';
     html += resultTools('plan');
+    if (p.momPrior + p.momLeave > 18) {
+      html += flag('warn', esc(tf('plan.priorClampedMom', { n: E.leavePlan({ wageWon: p.momWage * 10000, months: p.momLeave, priorMonths: p.momPrior }).months })));
+    }
+    if (p.dadPrior + p.dadLeave > 18) {
+      html += flag('warn', esc(tf('plan.priorClampedDad', { n: E.leavePlan({ wageWon: p.dadWage * 10000, months: p.dadLeave, priorMonths: p.dadPrior }).months })));
+    }
     html += '<div class="kpis">';
     html += kpi(t('plan.totalIncome'), manText(tl.totalHouseholdWon) + '<small>' + manUnit() + '</small>', money(tl.totalHouseholdWon), true);
     html += kpi(t('plan.baseline'), manText(tl.baselineWon) + '<small>' + manUnit() + '</small>', '');
     html += kpi(t('plan.gap'), manText(tl.gapWon) + '<small>' + manUnit() + '</small>', '');
     html += kpi(t('plan.minMonth'), manText(tl.minWon) + '<small>' + manUnit() + '</small>', '');
     html += '</div>';
+
+    var priorFlags = [];
+    if (p.momPrior > 0) priorFlags.push(t('plan.mom') + ' ' + priorBadge(p.momPrior, calc.momLeavePlan.cumStart, calc.momLeavePlan.cumEnd));
+    if (p.dadPrior > 0) priorFlags.push(t('plan.dad') + ' ' + priorBadge(p.dadPrior, calc.dadLeavePlan.cumStart, calc.dadLeavePlan.cumEnd));
+    if (priorFlags.length) html += flag('info', esc(priorFlags.join(' · ')));
 
     html += '<div class="card chart-box">';
     html += '<h3>' + esc(t('plan.chartTitle')) + '</h3>';
@@ -546,7 +599,11 @@
     var label = x.phase === 'leave' ? t('plan.phaseLeave') : (x.phase === 'reduce' ? t('plan.phaseReduce') : t('plan.phaseWork'));
     var total = x.companyWon + x.govWon;
     var tagCls = x.phase === 'leave' ? '' : ' tag-muted';
-    return '<span class="tag' + tagCls + '">' + esc(label) + '</span> ' + amountCell(total);
+    var extra = '';
+    if (x.phase === 'leave' && x.cumMonth && x.cumMonth !== x.monthIndex) {
+      extra = ' <span class="month-note">' + esc(tf('table.cumShort', { cum: x.cumMonth })) + '</span>';
+    }
+    return '<span class="tag' + tagCls + '">' + esc(label) + '</span> ' + amountCell(total) + extra;
   }
 
   /* ── 렌더 ─────────────────────────────────────────── */
@@ -661,7 +718,12 @@
     if (state.lang === 'en') return money(won);
     return E.formatMan(won, d).replace(/\.0$/, '') + '만 원';
   }
-  function monthLabel(m) { return state.lang === 'en' ? 'Month ' + m : m + '개월차'; }
+  function monthLabel(rowOrMonth) {
+    var row = typeof rowOrMonth === 'number' ? { month: rowOrMonth } : (rowOrMonth || {});
+    var cum = row.cumMonth || row.month;
+    if (cum && cum !== row.month) return tf('table.cumFormat', { cum: cum, cur: row.month });
+    return state.lang === 'en' ? 'Month ' + row.month : row.month + '개월차';
+  }
   function moLabel(n) { return state.lang === 'en' ? n + ' months' : n + '개월'; }
   function hrLabel(n) { return state.lang === 'en' ? n + ' hrs' : n + '시간'; }
   function lowestRow(rows, key) {
@@ -683,15 +745,20 @@
 
   function planCalc() {
     var p = state.plan;
-    // 두 사람이 함께 쓰는 개월만큼 6+6 상한을 반영한다.
-    var commonMonths = (p.momLeave > 0 && p.dadLeave > 0)
-      ? Math.min(p.momLeave, p.dadLeave, 6) : 0;
-    var momLeavePlan = E.leavePlan({ wageWon: p.momWage * 10000, months: p.momLeave, use666: true, commonMonths: commonMonths });
-    var dadLeavePlan = E.leavePlan({ wageWon: p.dadWage * 10000, months: p.dadLeave, use666: true, commonMonths: commonMonths });
+    // 두 사람이 함께 쓰는 개월만큼 6+6 상한을 반영한다(분할 사용이면 누적 개월 기준).
+    var momPrior = Math.min(17, Math.max(0, Math.round(p.momPrior || 0)));
+    var dadPrior = Math.min(17, Math.max(0, Math.round(p.dadPrior || 0)));
+    var momTotal = momPrior + p.momLeave;
+    var dadTotal = dadPrior + p.dadLeave;
+    var commonMonths = (momTotal > 0 && dadTotal > 0)
+      ? Math.min(momTotal, dadTotal, 6) : 0;
+    var momLeavePlan = E.leavePlan({ wageWon: p.momWage * 10000, months: p.momLeave, priorMonths: momPrior, use666: true, commonMonths: commonMonths });
+    var dadLeavePlan = E.leavePlan({ wageWon: p.dadWage * 10000, months: p.dadLeave, priorMonths: dadPrior, use666: true, commonMonths: commonMonths });
     var tl = E.householdTimeline({
       mom: {
         wageWon: p.momWage * 10000,
         leaveMonths: p.momLeave,
+        priorMonths: momPrior,
         leaveRows: momLeavePlan.rows,
         startMonth: p.momStart || 1,
         reduction: p.momReduce > 0 ? { afterHours: p.momAfter, beforeHours: 40, months: p.momReduce } : null
@@ -699,6 +766,7 @@
       dad: {
         wageWon: p.dadWage * 10000,
         leaveMonths: p.dadLeave,
+        priorMonths: dadPrior,
         leaveRows: dadLeavePlan.rows,
         startMonth: p.dadStart || 1,
         reduction: null
@@ -715,27 +783,35 @@
       var s = state.single;
       if (!(s.wage >= 1) || !(s.months >= 1)) return '';
       var months = Math.min(18, Math.round(s.months));
-      var plan = E.leavePlan({ wageWon: s.wage * 10000, months: months, isSingleParent: s.single });
+      var prior = Math.min(17, Math.max(0, Math.round(s.prior)));
+      var plan = E.leavePlan({ wageWon: s.wage * 10000, months: months, priorMonths: prior, isSingleParent: s.single });
       var low = lowestRow(plan.rows, 'amountWon');
       lines.push(t('summary.singleTitle'));
       lines.push(summaryLine(t('summary.cond'),
-        t('summary.wage') + ' ' + manWon(s.wage * 10000, 0) + ' · ' + moLabel(months) +
-        ' · ' + (s.single ? t('summary.singleParent') : t('summary.notSingleParent'))));
+        t('summary.wage') + ' ' + manWon(s.wage * 10000, 0) + ' · ' + moLabel(plan.months) +
+        ' · ' + (s.single ? t('summary.singleParent') : t('summary.notSingleParent')) +
+        (prior > 0 ? ' (' + priorBadge(prior, plan.cumStart, plan.cumEnd) + ')' : '')));
       lines.push(summaryLine(t('common.totalAmount'), manWon(plan.totalWon) + ' (' + money(plan.totalWon) + ')'));
       lines.push(summaryLine(t('common.perMonthAvg'),
         manWon(plan.avgWon) + ' · ' + t('common.replacement') + ' ' + pct(plan.replacement, 1)));
-      lines.push(summaryLine(t('summary.minMonth'), monthLabel(low.month) + ' ' + manWon(low.amountWon)));
+      lines.push(summaryLine(t('summary.minMonth'), monthLabel(low) + ' ' + manWon(low.amountWon)));
     } else if (tab === 'couple') {
       var c = state.couple;
       if (!(c.momWage >= 1) || !(c.dadWage >= 1)) return '';
       var cplan = E.couplePlan({
-        mom: { wageWon: c.momWage * 10000, months: c.momMonths },
-        dad: { wageWon: c.dadWage * 10000, months: c.dadMonths }
+        mom: { wageWon: c.momWage * 10000, months: c.momMonths, priorMonths: c.momPrior },
+        dad: { wageWon: c.dadWage * 10000, months: c.dadMonths, priorMonths: c.dadPrior }
       });
       lines.push(t('summary.coupleTitle'));
       lines.push(summaryLine(t('summary.cond'),
         t('couple.momMonthsShort') + ' ' + manWon(c.momWage * 10000, 0) + ' · ' + moLabel(Math.round(c.momMonths)) +
         ' / ' + t('couple.dadMonthsShort') + ' ' + manWon(c.dadWage * 10000, 0) + ' · ' + moLabel(Math.round(c.dadMonths))));
+      if (c.momPrior > 0 || c.dadPrior > 0) {
+        var priorParts = [];
+        if (c.momPrior > 0) priorParts.push(t('couple.momMonthsShort') + ' ' + priorBadge(c.momPrior, cplan.mom.cumStart, cplan.mom.cumEnd));
+        if (c.dadPrior > 0) priorParts.push(t('couple.dadMonthsShort') + ' ' + priorBadge(c.dadPrior, cplan.dad.cumStart, cplan.dad.cumEnd));
+        lines.push(summaryLine(t('summary.prior'), priorParts.join(' / ')));
+      }
       lines.push(summaryLine(t('couple.householdTotal'),
         manWon(cplan.householdTotalWon) + ' (' + money(cplan.householdTotalWon) + ')'));
       lines.push(summaryLine(t('couple.momTotal') + ' / ' + t('couple.dadTotal'),
@@ -745,7 +821,13 @@
       }
       var total = Math.round(c.total);
       if (total >= 1) {
-        var res = E.bestSplits({ totalMonths: total, momWageWon: c.momWage * 10000, dadWageWon: c.dadWage * 10000 });
+        var res = E.bestSplits({
+          totalMonths: total,
+          momWageWon: c.momWage * 10000,
+          dadWageWon: c.dadWage * 10000,
+          momPriorMonths: c.momPrior,
+          dadPriorMonths: c.dadPrior
+        });
         if (res.sorted.length) {
           var best = res.sorted[0];
           lines.push(summaryLine(t('couple.bestTitle'),
@@ -781,12 +863,14 @@
       lines.push(t('summary.planTitle'));
       lines.push(summaryLine(t('summary.cond'),
         t('plan.mom') + ' ' + manWon(p.momWage * 10000, 0) + ' · ' + t('plan.momLeave') + ' ' + moLabel(p.momLeave) +
+        (p.momPrior > 0 ? ' (' + priorBadge(p.momPrior, calc.momLeavePlan.cumStart, calc.momLeavePlan.cumEnd) + ')' : '') +
         (p.momReduce > 0 ? ' + ' + t('plan.phaseReduce') + ' ' + moLabel(p.momReduce) + ' (' + hrLabel(p.momAfter) + ')' : '') +
-        ' / ' + t('plan.dad') + ' ' + manWon(p.dadWage * 10000, 0) + ' · ' + t('plan.dadLeave') + ' ' + moLabel(p.dadLeave)));
+        ' / ' + t('plan.dad') + ' ' + manWon(p.dadWage * 10000, 0) + ' · ' + t('plan.dadLeave') + ' ' + moLabel(p.dadLeave) +
+        (p.dadPrior > 0 ? ' (' + priorBadge(p.dadPrior, calc.dadLeavePlan.cumStart, calc.dadLeavePlan.cumEnd) + ')' : '')));
       lines.push(summaryLine(t('plan.totalIncome'), manWon(tl.totalHouseholdWon) + ' (' + money(tl.totalHouseholdWon) + ')'));
       lines.push(summaryLine(t('plan.baseline') + ' / ' + t('plan.gap'),
         manWon(tl.baselineWon) + ' / ' + manWon(tl.gapWon)));
-      lines.push(summaryLine(t('plan.minMonth'), monthLabel(lowRow.month) + ' ' + manWon(tl.minWon)));
+      lines.push(summaryLine(t('plan.minMonth'), monthLabel(lowRow) + ' ' + manWon(tl.minWon)));
     }
 
     if (!lines.length) return '';

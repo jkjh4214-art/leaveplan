@@ -71,15 +71,24 @@
    * 한 사람의 육아휴직 급여 월별 계산
    * @param {object} opts
    *   wageWon      월 통상임금(원)
-   *   months       사용 개월 수 (0~18)
+   *   months       이번에 사용할 개월 수 (0~18)
+   *   priorMonths  같은 자녀에게 이미 사용한 개월 수 (0~17, 기본 0)
    *   isSingleParent 한부모 여부
    *   use666       6+6 특례 적용 여부
    *   commonMonths 부모가 공통으로 사용한 개월 수 (0~6)
+   *
+   * 분할 사용(고용보험법 시행령 제95조 제2항): 같은 자녀에 대한 육아휴직은
+   * 각 사용기간을 합산해 급여 구간을 정한다. 그래서 이번 회차 i개월째의
+   * 구간은 '이번 개월(i)'이 아니라 '누적 개월(priorMonths + i)'로 정해진다.
+   *   예) 기존 3개월 + 이번 9개월 → 누적 4~12개월차(4~6개월차 상한 200만 원 3개월,
+   *       7개월차 이후 상한 160만 원 6개월)
    */
   function leavePlan(opts) {
     opts = opts || {};
     var wage = Math.max(0, Math.round(num(opts.wageWon)));
-    var months = clampInt(opts.months, 0, RULES.leave.extendedMaxMonths);
+    var prior = clampInt(opts.priorMonths || 0, 0, RULES.leave.extendedMaxMonths - 1);
+    // 같은 자녀 기준 누적 18개월을 넘길 수 없다.
+    var months = clampInt(opts.months, 0, RULES.leave.extendedMaxMonths - prior);
     var isSingle = !!opts.isSingleParent;
     var common = clampInt(opts.commonMonths || 0, 0, 6);
     var use666 = !!opts.use666 && common > 0 && !isSingle;
@@ -89,19 +98,20 @@
     var total = 0;
 
     for (var i = 1; i <= months; i++) {
-      var early = i <= 6;
+      var cum = prior + i;          // 같은 자녀 기준 누적 개월차
+      var early = cum <= 6;
       var rate = early ? RULES.leave.rateEarly : RULES.leave.rateLate;
       var capMan;
       var special = false;
 
       if (early) {
         if (isSingle) {
-          capMan = RULES.leave.singleCaps[i - 1];
-        } else if (use666 && i <= common) {
-          capMan = RULES.leave.cap666[i - 1];
+          capMan = RULES.leave.singleCaps[cum - 1];
+        } else if (use666 && cum <= common) {
+          capMan = RULES.leave.cap666[cum - 1];
           special = true;
         } else {
-          capMan = RULES.leave.generalCaps[i - 1];
+          capMan = RULES.leave.generalCaps[cum - 1];
         }
       } else {
         capMan = RULES.leave.capAfter6;
@@ -114,6 +124,7 @@
       total += amountWon;
       rows.push({
         month: i,
+        cumMonth: cum,
         rate: rate,
         baseWon: baseWon,
         capWon: capWon,
@@ -127,6 +138,10 @@
     return {
       wageWon: wage,
       months: months,
+      priorMonths: prior,
+      cumStart: months ? prior + 1 : 0,
+      cumEnd: prior + months,
+      totalMonths: prior + months,
       isSingleParent: isSingle,
       commonMonths: common,
       use666: use666,
@@ -144,32 +159,40 @@
     opts = opts || {};
     var mom = opts.mom || {};
     var dad = opts.dad || {};
-    var momMonths = clampInt(mom.months, 0, RULES.leave.extendedMaxMonths);
-    var dadMonths = clampInt(dad.months, 0, RULES.leave.extendedMaxMonths);
+    var momPrior = clampInt(mom.priorMonths || 0, 0, RULES.leave.extendedMaxMonths - 1);
+    var dadPrior = clampInt(dad.priorMonths || 0, 0, RULES.leave.extendedMaxMonths - 1);
+    var momMonths = clampInt(mom.months, 0, RULES.leave.extendedMaxMonths - momPrior);
+    var dadMonths = clampInt(dad.months, 0, RULES.leave.extendedMaxMonths - dadPrior);
+    var momTotal = momPrior + momMonths;
+    var dadTotal = dadPrior + dadMonths;
 
-    // 6+6 특례는 두 사람이 '공통으로 사용한 개월 수'까지만, 최대 6개월
-    var common = (momMonths > 0 && dadMonths > 0) ? Math.min(momMonths, dadMonths, 6) : 0;
+    // 6+6 특례는 두 사람이 '공통으로 사용한 개월 수'까지만, 최대 6개월.
+    // 분할 사용이면 각자의 누적 개월 수로 공통 개월을 센다.
+    var common = (momTotal > 0 && dadTotal > 0) ? Math.min(momTotal, dadTotal, 6) : 0;
 
     var momPlan = leavePlan({
       wageWon: mom.wageWon,
       months: momMonths,
+      priorMonths: momPrior,
       use666: true,
       commonMonths: common
     });
     var dadPlan = leavePlan({
       wageWon: dad.wageWon,
       months: dadMonths,
+      priorMonths: dadPrior,
       use666: true,
       commonMonths: common
     });
 
-    var bothThree = momMonths >= RULES.leave.extensionEachMin && dadMonths >= RULES.leave.extensionEachMin;
-    var overTwelve = momMonths > RULES.leave.maxMonths || dadMonths > RULES.leave.maxMonths;
+    var bothThree = momTotal >= RULES.leave.extensionEachMin && dadTotal >= RULES.leave.extensionEachMin;
+    var overTwelve = momTotal > RULES.leave.maxMonths || dadTotal > RULES.leave.maxMonths;
 
     return {
       commonMonths: common,
       mom: momPlan,
       dad: dadPlan,
+      prior: { mom: momPrior, dad: dadPrior },
       householdTotalWon: momPlan.totalWon + dadPlan.totalWon,
       flags: {
         // 부모가 각각 3개월 이상이면 각자 1년 6개월까지 사용 가능
@@ -191,19 +214,23 @@
     var total = clampInt(opts.totalMonths, 0, 36);
     var momWage = Math.max(0, Math.round(num(opts.momWageWon)));
     var dadWage = Math.max(0, Math.round(num(opts.dadWageWon)));
+    var momPrior = clampInt(opts.momPriorMonths || 0, 0, RULES.leave.extendedMaxMonths - 1);
+    var dadPrior = clampInt(opts.dadPriorMonths || 0, 0, RULES.leave.extendedMaxMonths - 1);
     var all = [];
 
     for (var momMonths = 0; momMonths <= total; momMonths++) {
       var dadMonths = total - momMonths;
-      if (momMonths > RULES.leave.extendedMaxMonths || dadMonths > RULES.leave.extendedMaxMonths) continue;
+      var momTotal = momPrior + momMonths;
+      var dadTotal = dadPrior + dadMonths;
+      if (momTotal > RULES.leave.extendedMaxMonths || dadTotal > RULES.leave.extendedMaxMonths) continue;
 
-      var bothThree = momMonths >= 3 && dadMonths >= 3;
+      var bothThree = momTotal >= 3 && dadTotal >= 3;
       var maxEach = bothThree ? RULES.leave.extendedMaxMonths : RULES.leave.maxMonths;
-      if (momMonths > maxEach || dadMonths > maxEach) continue;
+      if (momTotal > maxEach || dadTotal > maxEach) continue;
 
       var plan = couplePlan({
-        mom: { wageWon: momWage, months: momMonths },
-        dad: { wageWon: dadWage, months: dadMonths }
+        mom: { wageWon: momWage, months: momMonths, priorMonths: momPrior },
+        dad: { wageWon: dadWage, months: dadMonths, priorMonths: dadPrior }
       });
 
       all.push({
@@ -333,10 +360,11 @@
 
     function prep(p) {
       var wage = Math.max(0, Math.round(num(p.wageWon)));
-      var leaveMonths = clampInt(p.leaveMonths, 0, RULES.leave.extendedMaxMonths);
+      var prior = clampInt(p.priorMonths || 0, 0, RULES.leave.extendedMaxMonths - 1);
+      var leaveMonths = clampInt(p.leaveMonths, 0, RULES.leave.extendedMaxMonths - prior);
       var rows = p.leaveRows && p.leaveRows.length
         ? p.leaveRows
-        : leavePlan({ wageWon: wage, months: leaveMonths, use666: !!p.use666, commonMonths: p.commonMonths || 0 }).rows;
+        : leavePlan({ wageWon: wage, months: leaveMonths, priorMonths: prior, use666: !!p.use666, commonMonths: p.commonMonths || 0 }).rows;
       var red = null;
       if (p.reduction && p.reduction.months > 0) {
         var rp = reductionPlan({
@@ -376,7 +404,13 @@
       if (m < p.start) return { phase: 'work', companyWon: p.wageWon, govWon: 0 };
       var li = m - p.start;
       if (li < p.leaveRows.length) {
-        return { phase: 'leave', companyWon: 0, govWon: p.leaveRows[li].amountWon, monthIndex: li + 1 };
+        return {
+          phase: 'leave',
+          companyWon: 0,
+          govWon: p.leaveRows[li].amountWon,
+          monthIndex: li + 1,
+          cumMonth: p.leaveRows[li].cumMonth || li + 1
+        };
       }
       var ri = li - p.leaveRows.length;
       if (p.reduction && ri < p.reduction.months) {

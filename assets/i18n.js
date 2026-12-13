@@ -41,6 +41,9 @@
     'common.wageHelp': '기본급 + 정기적·고정 수당(세전). 상여·변동 수당은 통상임금이 아닐 수 있습니다.',
     'common.months': '사용 개월',
     'common.monthsHelp': '기본 12개월, 부모가 각각 3개월 이상 쓰면 1년 6개월까지.',
+    'common.priorMonths': '이미 사용한 개월',
+    'common.priorMonthsHelp': '같은 자녀에게 예전에 쓴 육아휴직도 급여 구간(1~3·4~6·7개월~)에 합산됩니다. 처음 쓰면 0.',
+    'common.priorClamped': '같은 자녀 기준 18개월을 넘어 이번에는 {n}개월까지만 계산했습니다.',
     'common.man': '만 원',
     'common.won': '원',
     'common.month': '개월',
@@ -79,6 +82,8 @@
     'summary.note': '세전 기준 참고용입니다. 확정 금액은 고용24 모의계산이나 고용노동부 1350에서 확인하세요.',
     'summary.singleParent': '한부모',
     'summary.notSingleParent': '한부모 아님',
+    'summary.prior': '기존 사용',
+    'prior.badge': '기존 {n}개월 사용 · 누적 {a}~{b}개월차 적용',
 
     'single.title': '한 사람이 육아휴직을 쓸 때',
     'single.desc': '월 통상임금과 휴직 개월을 넣으면 개월차별 지급액과 총액이 나옵니다.',
@@ -91,6 +96,7 @@
     'single.tipFloor': '통상임금이 낮아도 월 70만 원 하한이 적용됩니다.',
     'single.tipCap': '상한에 걸려 원래 월급보다 적게 받는 구간입니다.',
     'single.tipSpecial': '6+6 특례 상한이 적용된 개월입니다.',
+    'single.limitNote': '한부모는 1년 6개월 특례가 없어 같은 자녀 기준 누적 12개월까지입니다.',
 
     'table.month': '개월차',
     'table.rate': '지급률',
@@ -101,6 +107,11 @@
     'table.kindEarly': '1~6개월',
     'table.kindLate': '7개월~',
     'table.special': '6+6',
+    'table.cumulative': '누적',
+    'table.cumFormat': '누적 {cum}개월차 (이번 {cur}개월차)',
+    'table.cumOnly': '누적 {cum}개월차',
+    'table.thisOnly': '(이번 {cur}개월차)',
+    'table.cumShort': '누적 {cum}개월차',
 
     'couple.title': '부모가 함께 쓸 때 (6+6 부모육아휴직제)',
     'couple.desc': '자녀가 생후 18개월 이내일 때 부모가 모두 육아휴직을 쓰면, 두 사람이 공통으로 사용한 개월 수까지 월 상한이 250·250·300·350·400·450만 원으로 올라갑니다.',
@@ -175,6 +186,8 @@
     'plan.dad': '부모 2',
     'plan.household': '가구 합계',
     'plan.note': '복직 후에는 통상임금을 그대로 받는다고 가정합니다. 실제로는 인상·수당 변동이 있을 수 있습니다.',
+    'plan.priorClampedMom': '부모 1은 기존 사용분과 합쳐 18개월을 넘어 이번에는 {n}개월까지만 계산했습니다.',
+    'plan.priorClampedDad': '부모 2는 기존 사용분과 합쳐 18개월을 넘어 이번에는 {n}개월까지만 계산했습니다.',
 
     'chart.legend': '범례',
     'chart.leave': '휴직 급여',
@@ -187,7 +200,7 @@
     'footer.basis': '기준일 2026-12-13 · 고용보험법 시행령 제95조·제95조의3·제104조의2, 남녀고용평등법 제19조·제19조의2, 소득세법 제12조',
     'footer.rights': '리브플랜 · 무료 도구',
     'footer.changelog': '변경 기록',
-    'footer.changelog.body': '2026-12-13 최초 공개 (2026년 상한액·단축 상한 인상 반영)',
+    'footer.changelog.body': '2026-12-13 최초 공개 (2026년 상한액·단축 상한 인상 반영) · 분할 사용(이미 사용한 개월) 구간 매칭 추가',
 
     'a11y.skip': '본문으로 건너뛰기',
     'a11y.tabs': '계산기 선택',
@@ -225,6 +238,9 @@
     'common.wageHelp': 'Base salary plus fixed regular allowances, before tax. Bonuses and variable pay may not count.',
     'common.months': 'Months of leave',
     'common.monthsHelp': 'Up to 12 months each, or 18 months each when both parents take at least 3 months.',
+    'common.priorMonths': 'Months already used',
+    'common.priorMonthsHelp': 'Leave already taken for the same child counts toward the pay bands (1–3, 4–6, 7+). Use 0 for a first leave.',
+    'common.priorClamped': 'The 18-month limit for the same child applies, so only {n} months were calculated this time.',
     'common.man': '10,000 KRW',
     'common.won': 'KRW',
     'common.month': 'months',
@@ -263,6 +279,8 @@
     'summary.note': 'Before tax, for planning only. Confirm the final amount with work24.go.kr or 1350.',
     'summary.singleParent': 'single parent',
     'summary.notSingleParent': 'not a single parent',
+    'summary.prior': 'Already taken',
+    'prior.badge': '{n} months already used · cumulative months {a}–{b}',
 
     'single.title': 'One parent on parental leave',
     'single.desc': 'Enter the monthly ordinary wage and the months taken to see each month and the total.',
@@ -275,6 +293,7 @@
     'single.tipFloor': 'A floor of 700,000 KRW per month applies even on low wages.',
     'single.tipCap': 'Months where the cap cuts the payment below your normal wage.',
     'single.tipSpecial': 'Months using the 6+6 special cap.',
+    'single.limitNote': 'Single parents do not get the 18-month extension; the maximum is 12 cumulative months for the same child.',
 
     'table.month': 'Month',
     'table.rate': 'Rate',
@@ -285,6 +304,11 @@
     'table.kindEarly': '1–6 mo',
     'table.kindLate': '7 mo+',
     'table.special': '6+6',
+    'table.cumulative': 'Cumulative',
+    'table.cumFormat': 'Cumulative {cum} mo (this leave {cur} mo)',
+    'table.cumOnly': 'Cumulative {cum} mo',
+    'table.thisOnly': '(this leave {cur} mo)',
+    'table.cumShort': 'cum. {cum} mo',
 
     'couple.title': 'Both parents (6+6 parental leave)',
     'couple.desc': 'If the child is under 18 months old and both parents take leave, the monthly cap rises to 250 · 250 · 300 · 350 · 400 · 450 (×10,000 KRW) for as many months as both parents share.',
@@ -359,6 +383,8 @@
     'plan.dad': 'Parent 2',
     'plan.household': 'Household',
     'plan.note': 'Assumes normal pay resumes after leave. Raises and allowance changes will shift the numbers.',
+    'plan.priorClampedMom': 'Parent 1 would pass 18 months including earlier leave, so only {n} months were calculated this time.',
+    'plan.priorClampedDad': 'Parent 2 would pass 18 months including earlier leave, so only {n} months were calculated this time.',
 
     'chart.legend': 'Legend',
     'chart.leave': 'Leave pay',
@@ -371,7 +397,7 @@
     'footer.basis': 'Basis 13 Dec 2026 · Enforcement Decree of the Employment Insurance Act arts. 95, 95-3, 104-2; Equal Employment Act arts. 19, 19-2; Income Tax Act art. 12',
     'footer.rights': 'LeavePlan · free tool',
     'footer.changelog': 'Changelog',
-    'footer.changelog.body': '13 Dec 2026 — first release (2026 caps and the higher reduced-hours caps).',
+    'footer.changelog.body': '13 Dec 2026 — first release (2026 caps and higher reduced-hours caps) · split leave (months already used) band matching.',
 
     'a11y.skip': 'Skip to content',
     'a11y.tabs': 'Choose a calculator',
