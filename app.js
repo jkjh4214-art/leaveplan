@@ -1,0 +1,766 @@
+/*!
+ * LeavePlan — 화면 로직
+ * 의존성 없음. engine.js(LeaveEngine), i18n.js(I18N) 뒤에 로드한다.
+ */
+(function () {
+  'use strict';
+
+  var E = window.LeaveEngine;
+  var DICT = window.I18N;
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var DEFAULTS = {
+    tab: 'single',
+    lang: 'ko',
+    theme: 'auto',
+    single: { wage: 300, months: 12, single: false },
+    couple: { momWage: 300, momMonths: 6, dadWage: 400, dadMonths: 6, total: 12 },
+    reduce: { wage: 300, before: 40, after: 30, company: '' },
+    plan: {
+      momWage: 300, momLeave: 12, momReduce: 6, momAfter: 30,
+      dadWage: 400, dadLeave: 0, momStart: 1, dadStart: 7
+    }
+  };
+
+  var state = clone(DEFAULTS);
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function t(key) {
+    var d = DICT[state.lang] || DICT.ko;
+    return d[key] !== undefined ? d[key] : (DICT.ko[key] !== undefined ? DICT.ko[key] : key);
+  }
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+
+  /* ── 숫자 표기 ─────────────────────────────────────── */
+
+  function group(n) { return E.group(n); }
+
+  function money(won) {
+    var n = Math.round(won);
+    if (state.lang === 'en') return '₩' + group(n);
+    return group(n) + '원';
+  }
+  function manText(won, digits) {
+    var d = digits === undefined ? 1 : digits;
+    var v = won / 10000;
+    var r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+    if (state.lang === 'en') {
+      // 영어: ₩ + 백만 단위
+      var m = won / 1000000;
+      var mm = Math.round(m * 10) / 10;
+      return '₩' + (mm % 1 === 0 ? group(mm) : mm.toFixed(1)) + 'M';
+    }
+    return E.formatMan(won, d);
+  }
+  function manUnit() { return state.lang === 'en' ? '' : '만 원'; }
+  function pct(v, digits) {
+    var d = digits === undefined ? 0 : digits;
+    return (v * 100).toFixed(d).replace(/\.0$/, '') + '%';
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ── i18n 적용 ─────────────────────────────────────── */
+
+  function applyI18n() {
+    var lang = state.lang;
+    document.documentElement.lang = lang;
+    $$('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      var d = DICT[lang] || {};
+      var v = d[key] !== undefined ? d[key] : DICT.ko[key];
+      if (v !== undefined) el.textContent = v;
+    });
+    $$('[data-i18n-aria]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-aria');
+      var d = DICT[lang] || {};
+      var v = d[key] !== undefined ? d[key] : DICT.ko[key];
+      if (v !== undefined) el.setAttribute('aria-label', v);
+    });
+    var guideKo = $('#guide-ko'), guideEn = $('#guide-en');
+    if (guideKo) guideKo.hidden = lang !== 'ko';
+    if (guideEn) guideEn.hidden = lang !== 'en';
+    var faqKo = $('#faq-ko'), faqEn = $('#faq-en');
+    if (faqKo) faqKo.hidden = lang !== 'ko';
+    if (faqEn) faqEn.hidden = lang !== 'en';
+    var langBtn = $('#lang-toggle');
+    if (langBtn) {
+      langBtn.textContent = lang === 'ko' ? 'EN' : '한국어';
+      langBtn.setAttribute('aria-label', lang === 'ko' ? 'Switch to English' : '한국어로 보기');
+    }
+    var themeBtn = $('#theme-toggle');
+    if (themeBtn) {
+      themeBtn.setAttribute('aria-label', t('nav.theme'));
+      themeBtn.title = t('nav.theme');
+      themeBtn.textContent = state.theme === 'dark' ? '☾' : (state.theme === 'light' ? '☀' : '◐');
+    }
+    // 금액 입력 단위(만 원) 등 폼 내 단위 스팬
+    $$('.input-suffix[data-i18n="common.man"]').forEach(function (el) {
+      el.textContent = lang === 'ko' ? '만 원' : '×10k';
+    });
+  }
+
+  /* ── 폼 ↔ 상태 ─────────────────────────────────────── */
+
+  function readForms() {
+    state.single = {
+      wage: num($('#s-wage').value),
+      months: num($('#s-months').value),
+      single: $('#s-single').checked
+    };
+    state.couple = {
+      momWage: num($('#c-mom-wage').value),
+      momMonths: num($('#c-mom-months').value),
+      dadWage: num($('#c-dad-wage').value),
+      dadMonths: num($('#c-dad-months').value),
+      total: num($('#c-total-months').value)
+    };
+    state.reduce = {
+      wage: num($('#r-wage').value),
+      before: num($('#r-before').value),
+      after: num($('#r-after').value),
+      company: $('#r-company').value === '' ? '' : num($('#r-company').value)
+    };
+    state.plan = {
+      momWage: num($('#p-mom-wage').value),
+      momLeave: num($('#p-mom-leave').value),
+      momReduce: num($('#p-mom-reduce').value),
+      momAfter: num($('#p-mom-after').value),
+      dadWage: num($('#p-dad-wage').value),
+      dadLeave: num($('#p-dad-leave').value),
+      momStart: num($('#p-mom-start').value),
+      dadStart: num($('#p-dad-start').value)
+    };
+  }
+
+  function writeForms() {
+    $('#s-wage').value = state.single.wage;
+    $('#s-months').value = state.single.months;
+    $('#s-single').checked = !!state.single.single;
+
+    $('#c-mom-wage').value = state.couple.momWage;
+    $('#c-mom-months').value = state.couple.momMonths;
+    $('#c-dad-wage').value = state.couple.dadWage;
+    $('#c-dad-months').value = state.couple.dadMonths;
+    $('#c-total-months').value = state.couple.total;
+
+    $('#r-wage').value = state.reduce.wage;
+    $('#r-before').value = state.reduce.before;
+    $('#r-after').value = state.reduce.after;
+    $('#r-company').value = state.reduce.company;
+
+    $('#p-mom-wage').value = state.plan.momWage;
+    $('#p-mom-leave').value = state.plan.momLeave;
+    $('#p-mom-reduce').value = state.plan.momReduce;
+    $('#p-mom-after').value = state.plan.momAfter;
+    $('#p-dad-wage').value = state.plan.dadWage;
+    $('#p-dad-leave').value = state.plan.dadLeave;
+    $('#p-mom-start').value = state.plan.momStart;
+    $('#p-dad-start').value = state.plan.dadStart;
+  }
+
+  /* ── 공통 UI 조각 ─────────────────────────────────── */
+
+  function kpi(label, value, sub, hero) {
+    return '<div class="kpi' + (hero ? ' hero-kpi' : '') + '">' +
+      '<div class="kpi-label">' + esc(label) + '</div>' +
+      '<div class="kpi-value">' + value + '</div>' +
+      (sub ? '<div class="kpi-sub">' + sub + '</div>' : '') +
+      '</div>';
+  }
+  function flag(kind, html) {
+    return '<div class="flag flag-' + kind + '"><span>' + html + '</span></div>';
+  }
+  function amountCell(won) {
+    if (!won) return state.lang === 'en' ? '₩0' : '0원';
+    if (state.lang === 'en') return money(won);
+    return E.formatMan(won, 1).replace(/\.0$/, '') + '만';
+  }
+
+  /* ── SVG 차트 ─────────────────────────────────────── */
+
+  function chart(rows) {
+    // rows: [{label, total, leave, company, gov}]
+    if (!rows.length) return '';
+    var W = 760, H = 240, padL = 48, padR = 10, padT = 12, padB = 28;
+    var n = rows.length;
+    var max = 0;
+    rows.forEach(function (r) { if (r.total > max) max = r.total; });
+    if (max <= 0) max = 1;
+    var step = niceStep(max / 4);
+    var top = Math.ceil(max / step) * step;
+    var innerW = W - padL - padR;
+    var innerH = H - padT - padB;
+    var slot = innerW / n;
+    var bw = Math.max(4, Math.min(38, slot * 0.68));
+
+    var parts = [];
+    parts.push('<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('chart.legend')) + '">');
+
+    var lines = Math.max(1, Math.round(top / step));
+    for (var g = 0; g <= lines; g++) {
+      var val = step * g;
+      var y = padT + innerH - (val / top) * innerH;
+      parts.push('<line class="grid-line" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '"></line>');
+      parts.push('<text class="axis-label" x="' + (padL - 8) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + axisTick(val) + '</text>');
+    }
+
+    var every = n > 20 ? Math.ceil(n / 12) : 1;
+    rows.forEach(function (r, i) {
+      var x = padL + slot * i + (slot - bw) / 2;
+      var yBase = padT + innerH;
+      parts.push('<g><title>' + esc((i + 1) + t('common.month') + ' · ' + money(r.total)) + '</title>');
+      var segs = [
+        { v: r.company, cls: 'bar-company' },
+        { v: r.gov, cls: 'bar-gov' },
+        { v: r.leave, cls: 'bar-leave' }
+      ];
+      var acc = 0;
+      segs.forEach(function (s) {
+        if (!s.v) return;
+        var sh = (s.v / top) * innerH;
+        var y = yBase - acc - sh;
+        parts.push('<rect class="' + s.cls + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.6, sh).toFixed(1) + '" rx="1.5"></rect>');
+        acc += sh;
+      });
+      parts.push('</g>');
+      if (i % every === 0 || i === n - 1) {
+        parts.push('<text class="month-label" x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle">' + (i + 1) + '</text>');
+      }
+    });
+
+    parts.push('</svg>');
+    return parts.join('');
+  }
+
+  function niceStep(raw) {
+    var mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+    var norm = (raw || 1) / mag;
+    var s = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+    return s * mag;
+  }
+  function axisTick(won) {
+    if (state.lang === 'en') {
+      var m = won / 1000000;
+      return (m >= 1 ? (Math.round(m * 10) / 10) : m.toFixed(1)) + 'M';
+    }
+    return group(won / 10000) + '만';
+  }
+
+  /* ── ① 한 사람 ────────────────────────────────────── */
+
+  function renderSingle() {
+    var out = $('#single-out');
+    var s = state.single;
+    if (!(s.wage >= 1)) { out.innerHTML = flag('error', esc(t('common.invalidWage'))); return; }
+    if (!(s.months >= 1)) { out.innerHTML = flag('error', esc(t('common.invalidMonths'))); return; }
+    var months = Math.min(18, Math.round(s.months));
+    var plan = E.leavePlan({
+      wageWon: s.wage * 10000,
+      months: months,
+      isSingleParent: s.single
+    });
+
+    var hasFloor = plan.rows.some(function (r) { return r.cappedBy === 'floor'; });
+    var hasCap = plan.rows.some(function (r) { return r.cappedBy === 'cap'; });
+
+    var html = '';
+    html += '<div class="kpis">';
+    html += kpi(t('common.totalAmount'), manText(plan.totalWon) + '<small>' + manUnit() + '</small>', money(plan.totalWon), true);
+    html += kpi(t('common.perMonthAvg'), manText(plan.avgWon) + '<small>' + manUnit() + '</small>', '');
+    html += kpi(t('common.replacement'), pct(plan.replacement, 1), '');
+    html += '</div>';
+
+    if (s.months > 18) html += flag('warn', esc(t('common.monthsClamped')));
+    if (hasFloor) html += flag('info', esc(t('single.tipFloor')));
+    if (hasCap) html += flag('info', esc(t('single.tipCap')));
+
+    html += '<div class="card chart-box">';
+    html += '<h3>' + esc(t('single.chartTitle')) + '</h3>';
+    html += chart(plan.rows.map(function (r) {
+      return { total: r.amountWon, leave: r.amountWon, company: 0, gov: 0 };
+    }));
+    html += '</div>';
+
+    html += '<div class="card">';
+    html += '<h3>' + esc(t('single.tableTitle')) + '</h3>';
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += '<th scope="col">' + esc(t('table.month')) + '</th>';
+    html += '<th scope="col">' + esc(t('table.rate')) + '</th>';
+    html += '<th scope="col">' + esc(t('table.base')) + '</th>';
+    html += '<th scope="col">' + esc(t('table.cap')) + '</th>';
+    html += '<th scope="col">' + esc(t('table.amount')) + '</th>';
+    html += '</tr></thead><tbody>';
+    plan.rows.forEach(function (r) {
+      var cls = r.special ? ' class="row-special"' : '';
+      html += '<tr' + cls + '>';
+      html += '<td>' + r.month + (r.special ? ' <span class="tag">' + esc(t('table.special')) + '</span>' : '') + '</td>';
+      html += '<td>' + pct(r.rate) + '</td>';
+      html += '<td class="num">' + amountCell(r.baseWon) + '</td>';
+      html += '<td class="num">' + amountCell(r.capWon) + '</td>';
+      html += '<td class="num"><strong>' + amountCell(r.amountWon) + '</strong></td>';
+      html += '</tr>';
+    });
+    html += '</tbody><tfoot class="tfoot"><tr><td colspan="4">' + esc(t('common.totalAmount')) + '</td><td class="num">' + amountCell(plan.totalWon) + '</td></tr></tfoot>';
+    html += '</table></div>';
+    html += '<p class="help">' + esc(t('common.estimateNote')) + '</p>';
+    html += '</div>';
+
+    out.innerHTML = html;
+  }
+
+  /* ── ② 부부 ──────────────────────────────────────── */
+
+  function parentTable(plan, title) {
+    var html = '<div class="card">';
+    html += '<h3>' + esc(title) + '</h3>';
+    if (!plan.rows.length) {
+      html += '<p class="help">' + esc(t('couple.flagNoLeave')) + '</p></div>';
+      return html;
+    }
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += '<th scope="col">' + esc(t('table.month')) + '</th>';
+    html += '<th scope="col">' + esc(t('table.cap')) + '</th>';
+    html += '<th scope="col">' + esc(t('table.amount')) + '</th>';
+    html += '</tr></thead><tbody>';
+    plan.rows.forEach(function (r) {
+      html += '<tr' + (r.special ? ' class="row-special"' : '') + '>';
+      html += '<td>' + r.month + (r.special ? ' <span class="tag">' + esc(t('table.special')) + '</span>' : '') + '</td>';
+      html += '<td class="num">' + amountCell(r.capWon) + '</td>';
+      html += '<td class="num">' + amountCell(r.amountWon) + '</td>';
+      html += '</tr>';
+    });
+    html += '</tbody><tfoot class="tfoot"><tr><td colspan="2">' + esc(t('common.totalAmount')) + '</td><td class="num">' + amountCell(plan.totalWon) + '</td></tr></tfoot>';
+    html += '</table></div></div>';
+    return html;
+  }
+
+  function renderCouple() {
+    var out = $('#couple-out');
+    var c = state.couple;
+    if (!(c.momWage >= 1) || !(c.dadWage >= 1)) {
+      out.innerHTML = flag('error', esc(t('common.invalidWage')));
+      return;
+    }
+    var plan = E.couplePlan({
+      mom: { wageWon: c.momWage * 10000, months: c.momMonths },
+      dad: { wageWon: c.dadWage * 10000, months: c.dadMonths }
+    });
+
+    var html = '';
+    html += '<div class="kpis">';
+    html += kpi(t('couple.householdTotal'), manText(plan.householdTotalWon) + '<small>' + manUnit() + '</small>', money(plan.householdTotalWon), true);
+    html += kpi(t('couple.momTotal'), manText(plan.mom.totalWon) + '<small>' + manUnit() + '</small>', c.momMonths + t('common.monthsUnit'));
+    html += kpi(t('couple.dadTotal'), manText(plan.dad.totalWon) + '<small>' + manUnit() + '</small>', c.dadMonths + t('common.monthsUnit'));
+    html += '</div>';
+
+    if (plan.flags.noLeave) html += flag('warn', esc(t('couple.flagNoLeave')));
+    if (plan.commonMonths > 0) {
+      html += flag('info', esc(t('couple.common')) + ': <strong>' + plan.commonMonths + t('common.monthsUnit') + '</strong> — ' + esc(t('couple.commonHelp')));
+    }
+    if (plan.flags.extensionEligible) html += flag('info', esc(t('couple.flagExt')));
+    if (plan.flags.invalidExtension) html += flag('warn', esc(t('couple.flagInvalid')));
+
+    html += parentTable(plan.mom, t('couple.mom'));
+    html += parentTable(plan.dad, t('couple.dad'));
+
+    // 배분 최적화
+    var total = Math.round(c.total);
+    html += '<div class="card">';
+    html += '<h3>' + esc(t('couple.compareTitle')) + '</h3>';
+    html += '<p class="card-sub">' + esc(t('couple.compareDesc')) + '</p>';
+
+    if (!(total >= 1)) {
+      html += flag('warn', esc(t('couple.infeasible')));
+    } else {
+      var res = E.bestSplits({
+        totalMonths: total,
+        momWageWon: c.momWage * 10000,
+        dadWageWon: c.dadWage * 10000
+      });
+      if (!res.sorted.length) {
+        html += flag('warn', esc(t('couple.infeasible')));
+      } else {
+        html += '<div class="split-grid">';
+        res.best.forEach(function (b, i) {
+          html += '<div class="split' + (i === 0 ? ' best' : '') + '">';
+          html += '<div class="split-label">' + (i === 0 ? esc(t('couple.bestTitle')) : '#' + (i + 1)) + '</div>';
+          html += '<div class="split-months">' + b.momMonths + ' / ' + b.dadMonths + '</div>';
+          html += '<div class="split-amount">' + amountCell(b.householdWon) + '</div>';
+          html += '<div class="split-detail">' + esc(t('couple.momMonthsShort')) + ' ' + amountCell(b.momWon) + ' · ' + esc(t('couple.dadMonthsShort')) + ' ' + amountCell(b.dadWon) + '</div>';
+          html += '</div>';
+        });
+        html += '</div>';
+        if (res.worst.length) {
+          html += '<p class="help" style="margin-top:12px">' + esc(t('couple.worstTitle')) + ': ';
+          html += res.worst.map(function (w) {
+            return w.momMonths + '/' + w.dadMonths + ' (' + amountCell(w.householdWon) + ')';
+          }).join(' · ');
+          html += ' · ' + esc(t('couple.spread')) + ' <strong>' + amountCell(res.spreadWon) + '</strong></p>';
+        }
+      }
+    }
+    html += '<p class="help" style="margin-top:12px">' + esc(t('couple.caveat')) + '</p>';
+    html += '</div>';
+
+    out.innerHTML = html;
+  }
+
+  /* ── ③ 단축근무 ──────────────────────────────────── */
+
+  function renderReduce() {
+    var out = $('#reduce-out');
+    var r = state.reduce;
+    if (!(r.wage >= 1)) { out.innerHTML = flag('error', esc(t('common.invalidWage'))); return; }
+
+    var plan = E.reductionPlan({
+      wageWon: r.wage * 10000,
+      beforeHours: r.before,
+      afterHours: r.after,
+      companyPayWon: r.company === '' ? undefined : r.company * 10000
+    });
+
+    if (!plan.valid) {
+      var msg = plan.errors.indexOf('afterRange') >= 0 ? t('reduce.errRange') : t('reduce.errAfter');
+      out.innerHTML = flag('error', esc(msg));
+      return;
+    }
+
+    var html = '';
+    html += '<div class="kpis">';
+    html += kpi(t('reduce.govTitle'), manText(plan.govWon) + '<small>' + manUnit() + '</small>', money(plan.govWon), true);
+    html += kpi(t('reduce.companyTitle'), manText(plan.companyWon) + '<small>' + manUnit() + '</small>', '');
+    html += kpi(t('reduce.totalTitle'), manText(plan.totalWon) + '<small>' + manUnit() + '</small>', money(plan.totalWon));
+    html += kpi(t('reduce.ratioTitle'), pct(plan.ratio, 1), '');
+    html += '</div>';
+
+    if (plan.capped) html += flag('warn', esc(t('reduce.deducted')));
+
+    html += '<div class="card">';
+    html += '<h3>' + esc(t('reduce.govTitle')) + '</h3>';
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += '<th scope="col">' + esc(t('table.kind')) + '</th>';
+    html += '<th scope="col">' + esc(t('common.hours')) + '</th>';
+    html += '<th scope="col">' + esc(t('table.amount')) + '</th>';
+    html += '</tr></thead><tbody>';
+    html += '<tr><td>' + esc(t('reduce.firstPart')) + '</td><td class="num">' + plan.firstHours + '</td><td class="num">' + amountCell(plan.firstPartWon) + '</td></tr>';
+    html += '<tr><td>' + esc(t('reduce.restPart')) + '</td><td class="num">' + plan.restHours + '</td><td class="num">' + amountCell(plan.restPartWon) + '</td></tr>';
+    html += '</tbody><tfoot class="tfoot"><tr><td colspan="2">' + esc(t('common.totalAmount')) + '</td><td class="num">' + amountCell(plan.govWon) + '</td></tr></tfoot>';
+    html += '</table></div>';
+    html += '<p class="help">' + esc(t('reduce.basis')) + '</p>';
+    html += '<p class="help">' + esc(t('reduce.maxNote')) + '</p>';
+    html += '</div>';
+
+    out.innerHTML = html;
+  }
+
+  /* ── ④ 휴직 → 단축 플랜 ──────────────────────────── */
+
+  function renderPlan() {
+    var out = $('#plan-out');
+    var p = state.plan;
+    if (!(p.momWage >= 1) || !(p.dadWage >= 1)) {
+      out.innerHTML = flag('error', esc(t('common.invalidWage')));
+      return;
+    }
+    if (p.momReduce > 0 && (p.momAfter < 15 || p.momAfter > 35)) {
+      out.innerHTML = flag('error', esc(t('reduce.errRange')));
+      return;
+    }
+
+    // 두 사람이 함께 쓰는 개월만큼 6+6 상한을 반영한다.
+    var commonMonths = (p.momLeave > 0 && p.dadLeave > 0)
+      ? Math.min(p.momLeave, p.dadLeave, 6) : 0;
+    var momLeavePlan = E.leavePlan({ wageWon: p.momWage * 10000, months: p.momLeave, use666: true, commonMonths: commonMonths });
+    var dadLeavePlan = E.leavePlan({ wageWon: p.dadWage * 10000, months: p.dadLeave, use666: true, commonMonths: commonMonths });
+
+    var tl = E.householdTimeline({
+      mom: {
+        wageWon: p.momWage * 10000,
+        leaveMonths: p.momLeave,
+        leaveRows: momLeavePlan.rows,
+        startMonth: p.momStart || 1,
+        reduction: p.momReduce > 0 ? { afterHours: p.momAfter, beforeHours: 40, months: p.momReduce } : null
+      },
+      dad: {
+        wageWon: p.dadWage * 10000,
+        leaveMonths: p.dadLeave,
+        leaveRows: dadLeavePlan.rows,
+        startMonth: p.dadStart || 1,
+        reduction: null
+      }
+    });
+
+    var html = '';
+    html += '<div class="kpis">';
+    html += kpi(t('plan.totalIncome'), manText(tl.totalHouseholdWon) + '<small>' + manUnit() + '</small>', money(tl.totalHouseholdWon), true);
+    html += kpi(t('plan.baseline'), manText(tl.baselineWon) + '<small>' + manUnit() + '</small>', '');
+    html += kpi(t('plan.gap'), manText(tl.gapWon) + '<small>' + manUnit() + '</small>', '');
+    html += kpi(t('plan.minMonth'), manText(tl.minWon) + '<small>' + manUnit() + '</small>', '');
+    html += '</div>';
+
+    html += '<div class="card chart-box">';
+    html += '<h3>' + esc(t('plan.chartTitle')) + '</h3>';
+    html += '<div class="chart-legend">';
+    html += '<span><i class="swatch swatch-leave"></i>' + esc(t('chart.leave')) + '</span>';
+    html += '<span><i class="swatch swatch-company"></i>' + esc(t('chart.company')) + '</span>';
+    html += '<span><i class="swatch swatch-gov"></i>' + esc(t('chart.gov')) + '</span>';
+    html += '</div>';
+    html += chart(tl.rows.map(function (row) {
+      var leave = (row.mom.phase === 'leave' ? row.mom.govWon : 0) + (row.dad.phase === 'leave' ? row.dad.govWon : 0);
+      var gov = (row.mom.phase === 'reduce' ? row.mom.govWon : 0) + (row.dad.phase === 'reduce' ? row.dad.govWon : 0);
+      var company = row.mom.companyWon + row.dad.companyWon;
+      return { total: leave + gov + company, leave: leave, gov: gov, company: company };
+    }));
+    html += '</div>';
+
+    html += '<div class="card">';
+    html += '<h3>' + esc(t('plan.tableTitle')) + '</h3>';
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += '<th scope="col">' + esc(t('table.month')) + '</th>';
+    html += '<th scope="col">' + esc(t('plan.mom')) + '</th>';
+    html += '<th scope="col">' + esc(t('plan.dad')) + '</th>';
+    html += '<th scope="col">' + esc(t('plan.household')) + '</th>';
+    html += '</tr></thead><tbody>';
+    tl.rows.forEach(function (row) {
+      html += '<tr>';
+      html += '<td>' + row.month + '</td>';
+      html += '<td class="num">' + phaseCell(row.mom) + '</td>';
+      html += '<td class="num">' + phaseCell(row.dad) + '</td>';
+      html += '<td class="num"><strong>' + amountCell(row.householdWon) + '</strong></td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="help">' + esc(t('plan.note')) + '</p>';
+    html += '<p class="help">' + esc(t('common.estimateNote')) + '</p>';
+    html += '</div>';
+
+    out.innerHTML = html;
+  }
+
+  function phaseCell(x) {
+    var label = x.phase === 'leave' ? t('plan.phaseLeave') : (x.phase === 'reduce' ? t('plan.phaseReduce') : t('plan.phaseWork'));
+    var total = x.companyWon + x.govWon;
+    var tagCls = x.phase === 'leave' ? '' : ' tag-muted';
+    return '<span class="tag' + tagCls + '">' + esc(label) + '</span> ' + amountCell(total);
+  }
+
+  /* ── 렌더 ─────────────────────────────────────────── */
+
+  function render() {
+    if (state.tab === 'single') renderSingle();
+    else if (state.tab === 'couple') renderCouple();
+    else if (state.tab === 'reduce') renderReduce();
+    else renderPlan();
+  }
+
+  /* ── 탭 ───────────────────────────────────────────── */
+
+  function selectTab(name, focus) {
+    if (!name) return;
+    state.tab = name;
+    $$('.tab').forEach(function (btn) {
+      var on = btn.getAttribute('data-tab') === name;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      if (on && focus) btn.focus();
+    });
+    $$('.panel').forEach(function (p) {
+      p.hidden = p.id !== 'panel-' + name;
+    });
+    render();
+  }
+
+  /* ── 공유 링크 ─────────────────────────────────────── */
+
+  function encodeState() {
+    var payload = {
+      v: 1, tab: state.tab, lang: state.lang,
+      single: state.single, couple: state.couple, reduce: state.reduce, plan: state.plan
+    };
+    var json = JSON.stringify(payload);
+    try {
+      return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (err) { return ''; }
+  }
+
+  function decodeState(hash) {
+    try {
+      var b64 = hash.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var json = decodeURIComponent(escape(atob(b64)));
+      var obj = JSON.parse(json);
+      if (!obj || obj.v !== 1) return null;
+      var merged = clone(DEFAULTS);
+      if (obj.tab) merged.tab = obj.tab;
+      if (obj.lang) merged.lang = obj.lang;
+      ['single', 'couple', 'reduce', 'plan'].forEach(function (k) {
+        if (obj[k] && typeof obj[k] === 'object') {
+          Object.keys(merged[k]).forEach(function (f) {
+            if (obj[k][f] !== undefined && obj[k][f] !== null && obj[k][f] !== '') merged[k][f] = obj[k][f];
+          });
+        }
+      });
+      return merged;
+    } catch (err) { return null; }
+  }
+
+  function copyLink() {
+    var base = location.origin && location.origin !== 'null'
+      ? location.origin + location.pathname
+      : location.href.split('#')[0];
+    var url = base + '#s=' + encodeState();
+    var done = function () {
+      var st = $('#share-status');
+      if (st) st.textContent = t('common.copyDone');
+      flash(t('common.copyDone'));
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { legacyCopy(url, done); });
+    } else {
+      legacyCopy(url, done);
+    }
+  }
+  function legacyCopy(text, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); cb(); } catch (err) { prompt(t('common.copyFail'), text); }
+    document.body.removeChild(ta);
+  }
+  var flashTimer = null;
+  function flash(msg) {
+    var st = $('#share-status');
+    if (!st) return;
+    st.textContent = msg;
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { st.textContent = ''; }, 2600);
+  }
+
+  /* ── 테마 ─────────────────────────────────────────── */
+
+  function applyTheme() {
+    var root = document.documentElement;
+    if (state.theme === 'auto') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', state.theme);
+    try { localStorage.setItem('lp-theme', state.theme); } catch (err) {}
+  }
+
+  /* ── 초기화 ───────────────────────────────────────── */
+
+  function init() {
+    // 저장된 테마
+    try {
+      var savedTheme = localStorage.getItem('lp-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'auto') state.theme = savedTheme;
+    } catch (err) {}
+
+    // URL 상태 복원 (?lang=en, #s=...)
+    var params = new URLSearchParams(location.search);
+    if (params.get('lang') === 'en') state.lang = 'en';
+    if (location.hash.indexOf('#s=') === 0) {
+      var restored = decodeState(location.hash.slice(3));
+      if (restored) state = restored;
+    }
+
+    applyTheme();
+    applyI18n();
+    writeForms();
+    selectTab(state.tab);
+
+    // 탭
+    $$('.tab').forEach(function (btn) {
+      btn.addEventListener('click', function () { selectTab(btn.getAttribute('data-tab')); });
+      btn.addEventListener('keydown', function (ev) {
+        var tabs = $$('.tab');
+        var i = tabs.indexOf(btn);
+        var next = null;
+        if (ev.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        if (ev.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (ev.key === 'Home') next = tabs[0];
+        if (ev.key === 'End') next = tabs[tabs.length - 1];
+        if (next) { ev.preventDefault(); selectTab(next.getAttribute('data-tab'), true); }
+      });
+    });
+
+    // 입력
+    ['#form-single', '#form-couple', '#form-reduce', '#form-plan'].forEach(function (sel) {
+      var form = $(sel);
+      if (!form) return;
+      form.addEventListener('input', function () { readForms(); render(); });
+      form.addEventListener('change', function () { readForms(); render(); });
+      form.addEventListener('reset', function () {
+        setTimeout(function () { readForms(); render(); }, 0);
+      });
+      // Enter 로 폼이 제출되어 페이지가 새로고침되는 것을 막는다.
+      form.addEventListener('submit', function (ev) { ev.preventDefault(); });
+    });
+
+    // 빠른 선택 칩
+    $$('.chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var target = $(chip.getAttribute('data-set'));
+        if (!target) return;
+        target.value = chip.getAttribute('data-value');
+        readForms(); render();
+      });
+    });
+
+    // 액션 버튼
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-action]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-action');
+      if (action === 'copy-link') copyLink();
+      if (action === 'print') window.print();
+    });
+
+    // 언어
+    var langBtn = $('#lang-toggle');
+    if (langBtn) {
+      langBtn.addEventListener('click', function () {
+        state.lang = state.lang === 'ko' ? 'en' : 'ko';
+        applyI18n();
+        render();
+        try {
+          var url = new URL(location.href);
+          if (state.lang === 'en') url.searchParams.set('lang', 'en');
+          else url.searchParams.delete('lang');
+          history.replaceState(null, '', url.toString());
+        } catch (err) {}
+      });
+    }
+
+    // 테마
+    var themeBtn = $('#theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        state.theme = state.theme === 'auto' ? 'light' : (state.theme === 'light' ? 'dark' : 'auto');
+        applyTheme();
+        applyI18n();
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  // 테스트 하네스에서만 노출 (일반 방문자에게는 아무 것도 붙지 않는다)
+  if (window.__LEAVEPLAN_TEST__) {
+    window.LeavePlanApp = {
+      state: state,
+      render: render,
+      selectTab: selectTab,
+      read: readForms,
+      applyI18n: applyI18n
+    };
+  }
+})();

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>육아휴직 급여 계산기 2026 · 6+6 부모육아휴직·육아기 단축근무 | 리브플랜</title>
+<meta name="description" content="2026년 기준 육아휴직 급여를 월별로 계산합니다. 6+6 부모육아휴직제, 한부모 특례, 부부 배분 비교, 육아기 근로시간 단축 급여까지 한 화면에서. 회원가입 없이 브라우저에서만 계산합니다.">
+<meta name="keywords" content="육아휴직 급여 계산기, 6+6 부모육아휴직제, 육아휴직 급여 2026, 육아기 근로시간 단축 급여, 한부모 육아휴직, 육아휴직 1년 6개월, 부부 육아휴직 배분">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="LeavePlan">
+<meta name="theme-color" content="#1c6e5a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151a" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://jkjh4214-art.github.io/leaveplan/">
+<link rel="alternate" hreflang="ko" href="https://jkjh4214-art.github.io/leaveplan/">
+<link rel="alternate" hreflang="en" href="https://jkjh4214-art.github.io/leaveplan/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://jkjh4214-art.github.io/leaveplan/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="assets/styles.css">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="리브플랜 LeavePlan">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="육아휴직 급여 계산기 2026 — 6+6·한부모·단축근무까지 한 번에">
+<meta property="og:description" content="통상임금과 개월만 넣으면 월별 육아휴직 급여, 6+6 부모육아휴직제, 부부 배분 비교, 육아기 단축근무 급여가 한 화면에 나옵니다.">
+<meta property="og:url" content="https://jkjh4214-art.github.io/leaveplan/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="육아휴직 급여 계산기 2026 — 리브플랜">
+<meta name="twitter:description" content="6+6 부모육아휴직제와 단축근무까지, 2026년 기준으로 월별 계산.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "리브플랜 육아휴직·단축근무 계산기",
+  "alternateName": "LeavePlan Korea parental leave calculator",
+  "url": "https://jkjh4214-art.github.io/leaveplan/",
+  "applicationCategory": "FinanceApplication",
+  "applicationSubCategory": "Benefit calculator",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["ko-KR", "en"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "description": "2026년 고용보험법 기준 육아휴직 급여, 6+6 부모육아휴직제, 한부모 특례, 육아기 근로시간 단축 급여를 월별로 계산하는 무료 웹 도구.",
+  "featureList": [
+    "월별 육아휴직 급여 계산",
+    "6+6 부모육아휴직제 공통 개월 자동 판정",
+    "부부 배분 최적화 비교",
+    "육아기 근로시간 단축 급여 계산",
+    "휴직 후 단축근무 전환 가구 현금흐름"
+  ],
+  "publisher": { "@type": "Organization", "name": "LeavePlan" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "6+6 부모육아휴직제는 부모가 동시에 쉬어야 하나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "아니요. 동시에 쓰지 않아도 되고 순차적으로 써도 적용됩니다. 다만 자녀가 태어난 뒤 18개월 안에 쓴 기간이어야 하고, 두 사람이 공통으로 사용한 개월 수까지만 상한이 올라갑니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "엄마 6개월, 아빠 3개월이면 6+6은 어떻게 적용되나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "두 사람이 공통으로 쓴 3개월까지만 6+6 상한(250·250·300만 원)이 적용되고, 엄마의 4~6개월 차는 일반 상한(200만 원)이 적용됩니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "육아휴직 급여에 세금이 붙나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "육아휴직 급여와 육아기 근로시간 단축 급여는 소득세법상 비과세입니다. 다만 휴직 중 회사에서 받는 금품은 과세 대상일 수 있습니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "2026년 육아휴직 급여 상한은 얼마인가요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "일반 육아휴직은 1~3개월 통상임금 100%에 월 250만 원, 4~6개월 100%에 200만 원, 7개월부터 80%에 160만 원이며 하한은 월 70만 원입니다. 6+6은 첫 6개월 상한이 250·250·300·350·400·450만 원입니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "육아기 근로시간 단축 급여는 얼마인가요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "2026년 1월 1일부터 주당 최초 10시간 단축분은 월 통상임금 100%(상한 250만 원), 10시간을 넘는 단축분은 80%(상한 160만 원)에 시간 비율을 곱해 지급합니다. 하한은 각각 50만 원입니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "부모가 각각 3개월 이상 쓰면 1년 6개월까지 쓸 수 있나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "네. 부모가 각각 3개월 이상 육아휴직을 사용하면 각자 최대 1년 6개월까지 사용할 수 있습니다. 12개월을 넘는 기간에는 7개월 차와 같은 기준(통상임금 80%, 상한 160만 원)이 적용됩니다." }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#calculator" data-i18n="a11y.skip">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">LP</span>
+      <span class="brand-text">
+        <span class="brand-name" data-i18n="brand.name">리브플랜</span>
+        <span class="brand-tag" data-i18n="brand.tagline">육아휴직·단축근무 설계 계산기</span>
+      </span>
+    </a>
+    <nav class="header-nav" aria-label="주요 메뉴">
+      <a class="navlink" href="#calculator" data-i18n="nav.calc">계산기</a>
+      <a class="navlink" href="#guide" data-i18n="nav.guide">계산 근거</a>
+      <a class="navlink" href="#faq" data-i18n="nav.faq">자주 묻는 질문</a>
+      <button class="icon-btn" id="lang-toggle" type="button" aria-label="Language">EN</button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Theme" title="Theme">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <span class="eyebrow" data-i18n="hero.eyebrow">무료 · 로그인 없음 · 2026년 기준</span>
+      <h1>
+        <span data-i18n="hero.title.1">육아휴직, 얼마 받고</span>
+        <span class="line2" data-i18n="hero.title.2">어떻게 나눌까</span>
+      </h1>
+      <p class="hero-lead" data-i18n="hero.lead">통상임금과 사용 개월만 넣으면 월별 급여, 6+6 부모육아휴직제, 한부모 특례, 육아기 단축근무까지 한 화면에서 계산합니다. 부부가 총 몇 개월을 어떻게 나누는 것이 유리한지도 비교해 드립니다.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#calculator" data-i18n="hero.cta">바로 계산하기</a>
+        <a class="btn btn-ghost" href="#guide" data-i18n="hero.ctaSub">계산 근거 보기</a>
+      </div>
+      <ul class="badges">
+        <li data-i18n="hero.badge1">2026년 법령 기준 · 2026-12-13 대조</li>
+        <li data-i18n="hero.badge2">입력값은 브라우저 밖으로 나가지 않습니다</li>
+        <li data-i18n="hero.badge3">회원가입·결제 없음</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="calculator" id="calculator" aria-labelledby="calc-title">
+    <div class="wrap">
+      <h2 id="calc-title" class="sr-only">계산기</h2>
+      <noscript>
+        <div class="flag flag-warn" style="margin-bottom:14px">
+          <span>이 계산기는 브라우저에서 JavaScript로 동작합니다. JavaScript를 켜면 바로 계산할 수 있습니다.
+          계산 규칙은 아래 <a href="#guide">계산 근거</a>에 모두 적어 두었습니다. (2026년: 1~3개월 통상임금 100%·월 250만 원,
+          4~6개월 100%·200만 원, 7개월부터 80%·160만 원, 하한 70만 원. 6+6은 첫 6개월 상한 250·250·300·350·400·450만 원.)</span>
+        </div>
+      </noscript>
+
+      <div class="tabs" role="tablist" aria-label="계산기 선택" data-i18n-aria="a11y.tabs">
+        <button class="tab" role="tab" id="tab-single" aria-controls="panel-single" aria-selected="true" data-tab="single" data-i18n="tab.single">한 사람 휴직</button>
+        <button class="tab" role="tab" id="tab-couple" aria-controls="panel-couple" aria-selected="false" data-tab="couple" data-i18n="tab.couple">부부 함께 (6+6)</button>
+        <button class="tab" role="tab" id="tab-reduce" aria-controls="panel-reduce" aria-selected="false" data-tab="reduce" data-i18n="tab.reduce">육아기 단축근무</button>
+        <button class="tab" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" data-tab="plan" data-i18n="tab.plan">휴직 → 단축 플랜</button>
+      </div>
+
+      <!-- ① 한 사람 -->
+      <section class="panel" id="panel-single" role="tabpanel" aria-labelledby="tab-single">
+        <div class="panel-head">
+          <h2 data-i18n="single.title">한 사람이 육아휴직을 쓸 때</h2>
+          <p data-i18n="single.desc">월 통상임금과 휴직 개월을 넣으면 개월차별 지급액과 총액이 나옵니다.</p>
+        </div>
+        <div class="layout">
+          <form class="card" id="form-single" autocomplete="off">
+            <div class="field">
+              <label for="s-wage" data-i18n="common.wage">월 통상임금</label>
+              <div class="input-row">
+                <input id="s-wage" name="wage" type="number" min="1" max="3000" step="10" inputmode="numeric" value="300" aria-describedby="s-wage-help">
+                <span class="input-suffix" data-i18n="common.man">만 원</span>
+              </div>
+              <p class="help" id="s-wage-help" data-i18n="common.wageHelp">기본급 + 정기적·고정 수당(세전). 상여·변동 수당은 통상임금이 아닐 수 있습니다.</p>
+            </div>
+            <div class="field">
+              <label for="s-months" data-i18n="common.months">사용 개월</label>
+              <div class="input-row">
+                <input id="s-months" name="months" type="number" min="1" max="18" step="1" inputmode="numeric" value="12" aria-describedby="s-months-help">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+              <p class="help" id="s-months-help" data-i18n="common.monthsHelp">기본 12개월, 부모가 각각 3개월 이상 쓰면 1년 6개월까지.</p>
+              <div class="chips" role="group" aria-label="개월 빠른 선택">
+                <button class="chip" type="button" data-set="#s-months" data-value="3">3</button>
+                <button class="chip" type="button" data-set="#s-months" data-value="6">6</button>
+                <button class="chip" type="button" data-set="#s-months" data-value="12">12</button>
+                <button class="chip" type="button" data-set="#s-months" data-value="18">18</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="check" for="s-single">
+                <input id="s-single" type="checkbox">
+                <span><strong data-i18n="single.singleParent">한부모 근로자</strong> — <span data-i18n="single.singleParentHelp">한부모는 첫 3개월 상한이 300만 원으로 높습니다.</span></span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-sm" type="reset" data-i18n="common.reset">초기화</button>
+              <button class="btn btn-primary btn-sm" type="button" data-action="copy-link" data-i18n="common.share">결과 링크 복사</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-action="print" data-i18n="common.print">인쇄·PDF로 저장</button>
+            </div>
+          </form>
+          <div id="single-out" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ② 부부 -->
+      <section class="panel" id="panel-couple" role="tabpanel" aria-labelledby="tab-couple" hidden>
+        <div class="panel-head">
+          <h2 data-i18n="couple.title">부모가 함께 쓸 때 (6+6 부모육아휴직제)</h2>
+          <p data-i18n="couple.desc">자녀가 생후 18개월 이내일 때 부모가 모두 육아휴직을 쓰면, 두 사람이 공통으로 사용한 개월 수까지 월 상한이 250·250·300·350·400·450만 원으로 올라갑니다.</p>
+          <p class="help" data-i18n="couple.assume">자녀가 생후 18개월 이내일 때 두 사람이 모두 사용한다고 가정합니다.</p>
+        </div>
+        <div class="layout">
+          <form class="card" id="form-couple" autocomplete="off">
+            <h3 data-i18n="couple.mom">엄마(또는 부모 1)</h3>
+            <div class="field">
+              <label for="c-mom-wage" data-i18n="couple.momWage">월 통상임금</label>
+              <div class="input-row">
+                <input id="c-mom-wage" type="number" min="1" max="3000" step="10" inputmode="numeric" value="300">
+                <span class="input-suffix" data-i18n="common.man">만 원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="c-mom-months" data-i18n="common.months">사용 개월</label>
+              <div class="input-row">
+                <input id="c-mom-months" type="number" min="0" max="18" step="1" inputmode="numeric" value="6">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+            </div>
+            <hr>
+            <h3 data-i18n="couple.dad">아빠(또는 부모 2)</h3>
+            <div class="field">
+              <label for="c-dad-wage" data-i18n="couple.dadWage">월 통상임금</label>
+              <div class="input-row">
+                <input id="c-dad-wage" type="number" min="1" max="3000" step="10" inputmode="numeric" value="400">
+                <span class="input-suffix" data-i18n="common.man">만 원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="c-dad-months" data-i18n="common.months">사용 개월</label>
+              <div class="input-row">
+                <input id="c-dad-months" type="number" min="0" max="18" step="1" inputmode="numeric" value="6">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+            </div>
+            <hr>
+            <div class="field">
+              <label for="c-total-months" data-i18n="couple.totalMonths">부부가 쓸 총 개월</label>
+              <div class="input-row">
+                <input id="c-total-months" type="number" min="1" max="36" step="1" inputmode="numeric" value="12" aria-describedby="c-total-help">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+              <p class="help" id="c-total-help" data-i18n="couple.totalMonthsHelp">예: 12개월이면 두 사람 합쳐 12개월을 나눠 씁니다.</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-sm" type="reset" data-i18n="common.reset">초기화</button>
+              <button class="btn btn-primary btn-sm" type="button" data-action="copy-link" data-i18n="common.share">결과 링크 복사</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-action="print" data-i18n="common.print">인쇄·PDF로 저장</button>
+            </div>
+          </form>
+          <div id="couple-out" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ③ 단축근무 -->
+      <section class="panel" id="panel-reduce" role="tabpanel" aria-labelledby="tab-reduce" hidden>
+        <div class="panel-head">
+          <h2 data-i18n="reduce.title">육아기 근로시간 단축 급여</h2>
+          <p data-i18n="reduce.desc">주 15~35시간으로 근무시간을 줄이면 줄어든 임금의 일부를 고용보험이 보전합니다. 2026년 1월 1일부터 최초 10시간분 상한이 250만 원, 초과분 상한이 160만 원으로 올랐습니다.</p>
+        </div>
+        <div class="layout">
+          <form class="card" id="form-reduce" autocomplete="off">
+            <div class="field">
+              <label for="r-wage" data-i18n="common.wage">월 통상임금</label>
+              <div class="input-row">
+                <input id="r-wage" type="number" min="1" max="3000" step="10" inputmode="numeric" value="300">
+                <span class="input-suffix" data-i18n="common.man">만 원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-before" data-i18n="reduce.before">단축 전 주 소정근로시간</label>
+              <div class="input-row">
+                <input id="r-before" type="number" min="15" max="52" step="1" inputmode="numeric" value="40">
+                <span class="input-suffix" data-i18n="common.hours">시간</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-after" data-i18n="reduce.after">단축 후 주 소정근로시간</label>
+              <div class="input-row">
+                <input id="r-after" type="number" min="15" max="35" step="1" inputmode="numeric" value="30" aria-describedby="r-after-help">
+                <span class="input-suffix" data-i18n="common.hours">시간</span>
+              </div>
+              <p class="help" id="r-after-help" data-i18n="reduce.afterHelp">주 15시간 이상 35시간 이하, 단축 전보다 짧아야 합니다.</p>
+              <div class="chips" role="group" aria-label="시간 빠른 선택">
+                <button class="chip" type="button" data-set="#r-after" data-value="35">35</button>
+                <button class="chip" type="button" data-set="#r-after" data-value="30">30</button>
+                <button class="chip" type="button" data-set="#r-after" data-value="25">25</button>
+                <button class="chip" type="button" data-set="#r-after" data-value="20">20</button>
+                <button class="chip" type="button" data-set="#r-after" data-value="15">15</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-company" data-i18n="reduce.company">단축 후 회사 지급 임금 (선택)</label>
+              <div class="input-row">
+                <input id="r-company" type="number" min="0" max="3000" step="10" inputmode="numeric" placeholder="자동 추정">
+                <span class="input-suffix" data-i18n="common.man">만 원</span>
+              </div>
+              <p class="help" data-i18n="reduce.companyHelp">비워 두면 통상임금 × 단축 후 시간 ÷ 단축 전 시간으로 추정합니다.</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-sm" type="reset" data-i18n="common.reset">초기화</button>
+              <button class="btn btn-primary btn-sm" type="button" data-action="copy-link" data-i18n="common.share">결과 링크 복사</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-action="print" data-i18n="common.print">인쇄·PDF로 저장</button>
+            </div>
+          </form>
+          <div id="reduce-out" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ④ 휴직 → 단축 플랜 -->
+      <section class="panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+        <div class="panel-head">
+          <h2 data-i18n="plan.title">휴직하고, 단축근무로 이어가기</h2>
+          <p data-i18n="plan.desc">육아휴직이 끝난 뒤 곧바로 복직하는 대신 단축근무로 이어가면 가구 현금흐름이 어떻게 달라지는지 12개월 단위로 보여 드립니다.</p>
+        </div>
+        <div class="layout">
+          <form class="card" id="form-plan" autocomplete="off">
+            <h3 data-i18n="couple.mom">엄마(또는 부모 1)</h3>
+            <div class="field">
+              <label for="p-mom-wage" data-i18n="common.wage">월 통상임금</label>
+              <div class="input-row">
+                <input id="p-mom-wage" type="number" min="1" max="3000" step="10" inputmode="numeric" value="300">
+                <span class="input-suffix" data-i18n="common.man">만 원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-mom-leave" data-i18n="plan.momLeave">부모 1 휴직 개월</label>
+              <div class="input-row">
+                <input id="p-mom-leave" type="number" min="0" max="18" step="1" inputmode="numeric" value="12">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-mom-reduce" data-i18n="plan.momReduce">이어서 단축근무 개월</label>
+              <div class="input-row">
+                <input id="p-mom-reduce" type="number" min="0" max="36" step="1" inputmode="numeric" value="6">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-mom-after" data-i18n="plan.momAfter">단축 후 주 근무시간</label>
+              <div class="input-row">
+                <input id="p-mom-after" type="number" min="15" max="35" step="1" inputmode="numeric" value="30">
+                <span class="input-suffix" data-i18n="common.hours">시간</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-mom-start" data-i18n="plan.momStart">부모 1 시작</label>
+              <div class="input-row">
+                <input id="p-mom-start" type="number" min="1" max="12" step="1" inputmode="numeric" value="1" aria-describedby="p-start-help">
+                <span class="input-suffix" data-i18n="common.month">개월</span>
+              </div>
+            </div>
+            <hr>
+            <h3 data-i18n="couple.dad">아빠(또는 부모 2)</h3>
+            <div class="field">
+              <label for="p-dad-wage" data-i18n="common.wage">월 통상임금</label>
+              <div class="input-row">
+                <input id="p-dad-wage" type="number" min="1" max="3000" step="10" inputmode="numeric" value="400">
+                <span class="input-suffix" data-i18n="common.man">만 원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-dad-leave" data-i18n="plan.dadLeave">부모 2 휴직 개월</label>
+              <div class="input-row">
+                <input id="p-dad-leave" type="number" min="0" max="18" step="1" inputmode="numeric" value="0">
+                <span class="input-suffix" data-i18n="common.monthsUnit">개월</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-dad-start" data-i18n="plan.dadStart">부모 2 시작</label>
+              <div class="input-row">
+                <input id="p-dad-start" type="number" min="1" max="24" step="1" inputmode="numeric" value="7" aria-describedby="p-start-help">
+                <span class="input-suffix" data-i18n="common.month">개월</span>
+              </div>
+              <p class="help" id="p-start-help" data-i18n="plan.startHelp">1이면 첫 달부터 휴직을 시작합니다. 부모 2가 7이면 6개월 뒤부터 시작합니다.</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-sm" type="reset" data-i18n="common.reset">초기화</button>
+              <button class="btn btn-primary btn-sm" type="button" data-action="copy-link" data-i18n="common.share">결과 링크 복사</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-action="print" data-i18n="common.print">인쇄·PDF로 저장</button>
+            </div>
+          </form>
+          <div id="plan-out" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <p class="sr-only" id="share-status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ───────────── 계산 근거 (한국어) ───────────── -->
+  <section class="guide" id="guide" aria-labelledby="guide-title">
+    <div class="wrap guide-grid">
+      <div class="prose" id="guide-ko">
+        <div class="section-head">
+          <h2 id="guide-title">2026년 기준, 무엇을 어떻게 계산했나</h2>
+          <p>숫자가 어디서 나왔는지 확인할 수 있게 규정과 계산식을 그대로 적었습니다. 마지막 대조일은 2026년 12월 13일입니다.</p>
+        </div>
+
+        <p>육아휴직 급여는 <strong>“통상임금 × 지급률”을 그 달의 상한·하한 안에 맞춘 금액</strong>을 매달 받는 구조입니다. 여기서 통상임금은 월급 전액이 아니라 <strong>기본급과 정기적·고정적으로 받는 수당</strong>을 합한 금액입니다(근로기준법 시행령 제6조). 상여금이나 실적에 따라 달라지는 수당은 통상임금에서 빠질 수 있어, 실제 수령액은 회사 급여명세서의 통상임금으로 확인해야 합니다.</p>
+
+        <h3>1. 일반 육아휴직 급여 (2026년)</h3>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">2026년 일반 육아휴직 급여 지급률과 상·하한</caption>
+            <thead>
+              <tr><th scope="col">구간</th><th scope="col">지급률</th><th scope="col">월 상한</th><th scope="col">월 하한</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1~3개월</td><td>통상임금 100%</td><td class="num">250만 원</td><td class="num">70만 원</td></tr>
+              <tr><td>4~6개월</td><td>통상임금 100%</td><td class="num">200만 원</td><td class="num">70만 원</td></tr>
+              <tr><td>7개월~</td><td>통상임금 80%</td><td class="num">160만 원</td><td class="num">70만 원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>2025년 1월 1일부터 <strong>사후지급금 제도가 폐지</strong>되어, 휴직 중에 급여 전액을 매달 받습니다. 예전처럼 75%만 받고 복직 후 25%를 돌려받는 구조가 아닙니다. 그래서 “복직 후에 몰아서 받는다”는 전제로 가계를 짜면 실제 현금흐름과 어긋납니다.</p>
+
+        <h3>2. 6+6 부모육아휴직제</h3>
+        <p>자녀가 태어난 뒤 <strong>18개월 안에 부모가 모두</strong> 육아휴직을 쓰면, 두 사람의 첫 6개월 상한이 아래처럼 올라갑니다. 동시에 쉬지 않고 순차적으로 써도 적용됩니다.</p>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">6+6 부모육아휴직제 월별 상한</caption>
+            <thead>
+              <tr><th scope="col">개월차</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>월 상한</td><td class="num">250만</td><td class="num">250만</td><td class="num">300만</td><td class="num">350만</td><td class="num">400만</td><td class="num">450만</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>가장 많이 틀리는 부분 — “공통으로 사용한 개월 수”</strong><br>
+          6+6 상한은 두 사람이 <em>공통으로</em> 쓴 개월 수까지만 적용됩니다. 엄마가 6개월, 아빠가 3개월을 썼다면 두 사람 모두 1~3개월차만 6+6 상한(250·250·300만 원)을 받고, 엄마의 4~6개월차는 일반 상한(200만 원)으로 내려갑니다. “둘 다 6개월을 채워야 6+6”이라는 설명도, “한 사람만 6개월을 쓰면 450만 원까지 받는다”는 설명도 틀렸습니다.
+        </div>
+        <p>두 사람이 각각 6개월을 채우면 1인당 최대 2,000만 원, 부부 합산 최대 4,000만 원이 됩니다. 다만 통상임금이 상한보다 낮으면 통상임금까지만 받으므로, 월급이 300만 원인 사람의 6개월 합계는 1,700만 원입니다.</p>
+
+        <h3>3. 한부모·1년 6개월</h3>
+        <p>한부모 근로자는 <strong>첫 3개월 상한이 300만 원</strong>으로 높고, 4~6개월은 일반과 같은 200만 원입니다(고용보험법 시행령 제95조의3 제3항). 또 부모가 <strong>각각 3개월 이상</strong> 육아휴직을 사용하면 두 사람 모두 최대 <strong>1년 6개월</strong>까지 쓸 수 있고, 12개월을 넘는 기간에는 7개월차와 같은 기준(통상임금 80%, 상한 160만 원)이 적용됩니다.</p>
+
+        <h3>4. 육아기 근로시간 단축 급여</h3>
+        <p>만 12세 이하 또는 초등학교 6학년 이하 자녀를 위해 주 15~35시간으로 근무시간을 줄이면, 줄어든 임금의 일부를 고용보험이 보전합니다. 2026년 1월 1일부터 상한이 올랐습니다(대통령령 제35934호).</p>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">2026년 육아기 근로시간 단축 급여 계산 구조</caption>
+            <thead>
+              <tr><th scope="col">구간</th><th scope="col">기준금액</th><th scope="col">상한</th><th scope="col">하한</th><th scope="col">곱하는 비율</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>주 최초 10시간 단축분</td><td>통상임금 100%</td><td class="num">250만 원</td><td class="num">50만 원</td><td>10 ÷ 단축 전 시간</td></tr>
+              <tr><td>10시간 초과 단축분</td><td>통상임금 80%</td><td class="num">160만 원</td><td class="num">50만 원</td><td>(단축 전 − 단축 후 − 10) ÷ 단축 전</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>예를 들어 월 통상임금 240만 원, 주 40시간 → 20시간으로 줄이면 최초 10시간분 60만 원과 초과 10시간분 40만 원을 더해 <strong>월 100만 원</strong>을 받습니다. 주 40시간에서 15시간까지 줄이면 2026년 기준 최대 <strong>122만 5,000원</strong>입니다.</p>
+
+        <h3>5. 이 계산기가 하지 않는 것</h3>
+        <ul>
+          <li><strong>한 달을 다 채우지 못한 휴직의 일할 계산</strong> — 월 금액을 그 달 일수로 나눠 쓰는 방식은 반영하지 않습니다.</li>
+          <li><strong>휴직 중 회사에서 받는 금품에 따른 감액</strong> — 육아휴직 급여에서는 반영하지 않습니다(단축 급여에서는 반영).</li>
+          <li><strong>수급 자격 심사</strong> — 고용보험 피보험단위기간 180일, 같은 자녀 30일 이상 사용 같은 요건은 자동 판정하지 않습니다.</li>
+          <li><strong>프리랜서·자영업자</strong> — 고용보험 피보험자가 아니면 육아휴직 급여 대상이 아닙니다.</li>
+        </ul>
+        <div class="callout callout-warn">
+          <strong>참고용입니다.</strong> 법령과 고시는 바뀌고, 통상임금 산정과 수급 자격은 고용센터 심사로 정해집니다. 신청 전에 고용24(work24.go.kr) 모의계산이나 고용노동부 고객상담센터(1350)에서 확인하세요.
+        </div>
+      </div>
+
+      <!-- English guide (toggled) -->
+      <div class="prose" id="guide-en" hidden>
+        <div class="section-head">
+          <h2>How this is calculated (2026 Korean rules)</h2>
+          <p>Last checked 13 December 2026. Figures are before tax.</p>
+        </div>
+        <h3>1. Ordinary parental leave pay</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Month</th><th scope="col">Rate</th><th scope="col">Monthly cap</th><th scope="col">Floor</th></tr></thead>
+            <tbody>
+              <tr><td>1–3</td><td>100% of ordinary wage</td><td class="num">₩2,500,000</td><td class="num">₩700,000</td></tr>
+              <tr><td>4–6</td><td>100%</td><td class="num">₩2,000,000</td><td class="num">₩700,000</td></tr>
+              <tr><td>7+</td><td>80%</td><td class="num">₩1,600,000</td><td class="num">₩700,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The deferred-payment system was abolished on 1 January 2025, so the full amount is paid every month during leave.</p>
+
+        <h3>2. The 6+6 parental leave bonus</h3>
+        <p>If both parents take leave before the child turns 18 months old, the monthly cap rises to ₩2.5m · ₩2.5m · ₩3.0m · ₩3.5m · ₩4.0m · ₩4.5m for the first six months — but only for the number of months the two parents have <em>in common</em>. If one parent takes 6 months and the other 3, both get the raised caps for months 1–3 only; months 4–6 fall back to the ordinary ₩2.0m cap.</p>
+
+        <h3>3. Reduced working hours</h3>
+        <p>Cutting the week to 15–35 hours gives 100% of the ordinary wage for the first 10 hours cut (cap ₩2.5m from 2026) and 80% for the rest (cap ₩1.6m), each multiplied by the hours ratio, with a ₩500,000 floor.</p>
+
+        <h3>4. What this tool does not do</h3>
+        <ul>
+          <li>Partial-month (daily) proration.</li>
+          <li>Deductions for money received from the employer during parental leave.</li>
+          <li>Eligibility screening (180 insured days, 30 days of leave, etc.).</li>
+        </ul>
+        <div class="callout callout-warn"><strong>Planning aid only.</strong> Your employment centre decides the final amount. Verify with the work24.go.kr simulator or call 1350.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── FAQ ───────────── -->
+  <section class="guide" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+        <p>계산하다가 막히는 지점만 모았습니다.</p>
+      </div>
+      <div id="faq-ko">
+        <details class="faq" open>
+          <summary>6+6은 부모가 동시에 쉬어야 하나요?</summary>
+          <div class="answer"><p>아니요. 순차적으로 써도 적용됩니다. 다만 자녀가 태어난 뒤 18개월 안에 쓴 기간이어야 하고, 두 사람이 공통으로 사용한 개월 수까지만 상한이 올라갑니다.</p></div>
+        </details>
+        <details class="faq">
+          <summary>엄마 6개월, 아빠 3개월이면 어떻게 계산되나요?</summary>
+          <div class="answer"><p>공통으로 쓴 3개월까지만 6+6 상한(250·250·300만 원)이 적용됩니다. 엄마의 4~6개월차는 일반 상한 200만 원으로 내려갑니다. 그래서 엄마 통상임금 350만 원이면 1,400만 원, 아빠 통상임금 300만 원이면 800만 원이 됩니다.</p></div>
+        </details>
+        <details class="faq">
+          <summary>통상임금은 월급 전액인가요?</summary>
+          <div class="answer"><p>아닙니다. 기본급과 정기적·고정 수당을 합한 금액입니다. 상여금, 실적 수당, 실비 성격의 지급은 빠질 수 있어 회사가 산정한 통상임금을 기준으로 넣어야 정확합니다.</p></div>
+        </details>
+        <details class="faq">
+          <summary>사후지급금이 없어졌다는데, 정말 매달 전액인가요?</summary>
+          <div class="answer"><p>네. 2025년 1월 1일 이후 급여부터 사후지급금 제도가 폐지되어 휴직 중 매달 전액을 받습니다. 그래서 복직 후 목돈이 들어온다고 가정하면 안 됩니다.</p></div>
+        </details>
+        <details class="faq">
+          <summary>1년 6개월은 어떤 경우에 쓸 수 있나요?</summary>
+          <div class="answer"><p>부모가 각각 3개월 이상 육아휴직을 사용하면 두 사람 모두 최대 1년 6개월까지 쓸 수 있습니다. 12개월을 넘는 기간은 통상임금 80%, 월 상한 160만 원 기준입니다.</p></div>
+        </details>
+        <details class="faq">
+          <summary>단축근무 급여는 얼마인가요?</summary>
+          <div class="answer"><p>통상임금이 250만 원 이상일 때, 주 40시간에서 30시간으로 줄이면 월 62만 5,000원, 15시간까지 줄이면 월 122만 5,000원(2026년 최대)입니다. 통상임금이 240만 원이면 20시간으로 줄일 때 월 100만 원입니다. 통상임금이 상한보다 낮으면 상한 대신 실제 통상임금에 시간 비율을 곱합니다.</p></div>
+        </details>
+        <details class="faq">
+          <summary>육아휴직 급여에 세금이 붙나요?</summary>
+          <div class="answer"><p>육아휴직 급여와 단축 급여는 소득세법상 비과세입니다. 다만 휴직 중 회사에서 별도로 받는 금품은 과세될 수 있고, 4대보험료는 별도로 확인해야 합니다.</p></div>
+        </details>
+        <details class="faq">
+          <summary>한부모는 어떻게 다른가요?</summary>
+          <div class="answer"><p>한부모 근로자는 첫 3개월 상한이 300만 원으로 높습니다. 4~6개월은 200만 원, 7개월부터는 160만 원으로 일반과 같습니다.</p></div>
+        </details>
+        <details class="faq">
+          <summary>프리랜서나 자영업자도 받을 수 있나요?</summary>
+          <div class="answer"><p>육아휴직 급여와 단축 급여는 고용보험 피보험자를 대상으로 합니다. 프리랜서·자영업자는 원칙적으로 대상이 아니며, 근로자성 인정 여부에 따라 달라질 수 있어 고용센터 확인이 필요합니다.</p></div>
+        </details>
+      </div>
+      <div id="faq-en" hidden>
+        <details class="faq" open>
+          <summary>Do both parents have to take leave at the same time for 6+6?</summary>
+          <div class="answer"><p>No. Taking it one after the other counts, as long as it falls within 18 months of the birth. The raised caps apply only for the months both parents share.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Is the ordinary wage the same as my monthly salary?</summary>
+          <div class="answer"><p>No. It is base pay plus fixed, regularly paid allowances. Bonuses and variable pay may be excluded, so use the figure your employer calculates.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Is leave pay taxed?</summary>
+          <div class="answer"><p>Parental leave pay and reduced-hours benefit are tax-exempt under the Income Tax Act. Other money paid by the employer during leave may be taxable.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Can freelancers claim it?</summary>
+          <div class="answer"><p>These benefits are for employment-insurance insured workers. Freelancers and the self-employed are generally excluded, though the question of employee status can change that.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4 data-i18n="footer.disclaimer.title">이 계산기는 참고용입니다</h4>
+        <p data-i18n="footer.disclaimer.body">법령과 고시는 바뀔 수 있고, 개인의 통상임금 산정·수급 자격·감액은 고용센터 심사로 정해집니다. 확정 금액은 고용24(work24.go.kr) 모의계산이나 고용노동부 고객상담센터(1350)에서 확인하세요. 이 사이트는 정부 기관이 아니며, 어떤 기관과도 제휴 관계가 없습니다.</p>
+        <p data-i18n="footer.privacy">모든 계산은 브라우저 안에서만 이루어지며, 입력값을 서버로 보내거나 저장하지 않습니다. 공유 링크에는 입력값이 주소에 담깁니다.</p>
+      </div>
+      <div>
+        <h4 data-i18n="common.sources">출처와 근거</h4>
+        <p><a href="https://www.law.go.kr/" rel="nofollow noopener" target="_blank">국가법령정보센터</a> — 고용보험법 시행령 제95조·제95조의3·제104조의2, 남녀고용평등법 제19조·제19조의2, 소득세법 제12조</p>
+        <p><a href="https://www.work24.go.kr/" rel="nofollow noopener" target="_blank">고용24</a> — 육아휴직·육아기 근로시간 단축 급여 모의계산</p>
+        <p><a href="https://www.moel.go.kr/" rel="nofollow noopener" target="_blank">고용노동부</a> — 6+6 부모육아휴직제 안내, 1350 상담</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span data-i18n="footer.basis">기준일 2026-12-13 · 고용보험법 시행령 제95조·제95조의3·제104조의2, 남녀고용평등법 제19조·제19조의2, 소득세법 제12조</span>
+      <span data-i18n="footer.rights">리브플랜 · 무료 도구</span>
+      <span>© 2026 LeavePlan</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/engine.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
