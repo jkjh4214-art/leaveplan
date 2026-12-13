@@ -32,6 +32,23 @@
   }
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
 
+  /* ── 방문 통계 (GA4) ────────────────────────────────
+     입력값(임금·개월)은 절대 보내지 않는다. 어떤 화면을 열었고
+     어떤 버튼을 눌렀는지 같은 분류값만 보낸다. */
+  function track(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (err) {}
+  }
+
+  var calcTimer = null;
+  function trackCalc(via) {
+    if (calcTimer) clearTimeout(calcTimer);
+    calcTimer = setTimeout(function () {
+      track('calc_run', { tab: state.tab, via: via || 'input' });
+    }, 1500);
+  }
+
   /* ── 숫자 표기 ─────────────────────────────────────── */
 
   function group(n) { return E.group(n); }
@@ -560,9 +577,11 @@
 
   /* ── 탭 ───────────────────────────────────────────── */
 
+  var booted = false;
   function selectTab(name, focus) {
     if (!name) return;
     state.tab = name;
+    if (booted) track('tab_view', { tab: name });
     $$('.tab').forEach(function (btn) {
       var on = btn.getAttribute('data-tab') === name;
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -618,6 +637,7 @@
       var st = $('#share-status');
       if (st) st.textContent = t('common.copyDone');
       flash(t('common.copyDone'));
+      track('share_link_click', { tab: state.tab, lang: state.lang });
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(done, function () { legacyCopy(url, done); });
@@ -675,6 +695,8 @@
     applyI18n();
     writeForms();
     selectTab(state.tab);
+    booted = true;
+    track('app_ready', { lang: state.lang, tab: state.tab, restored: location.hash.indexOf('#s=') === 0 ? 'yes' : 'no' });
 
     // 탭
     $$('.tab').forEach(function (btn) {
@@ -695,10 +717,10 @@
     ['#form-single', '#form-couple', '#form-reduce', '#form-plan'].forEach(function (sel) {
       var form = $(sel);
       if (!form) return;
-      form.addEventListener('input', function () { readForms(); render(); });
-      form.addEventListener('change', function () { readForms(); render(); });
+      form.addEventListener('input', function () { readForms(); render(); trackCalc('input'); });
+      form.addEventListener('change', function () { readForms(); render(); trackCalc('change'); });
       form.addEventListener('reset', function () {
-        setTimeout(function () { readForms(); render(); }, 0);
+        setTimeout(function () { readForms(); render(); trackCalc('reset'); }, 0);
       });
       // Enter 로 폼이 제출되어 페이지가 새로고침되는 것을 막는다.
       form.addEventListener('submit', function (ev) { ev.preventDefault(); });
@@ -710,7 +732,7 @@
         var target = $(chip.getAttribute('data-set'));
         if (!target) return;
         target.value = chip.getAttribute('data-value');
-        readForms(); render();
+        readForms(); render(); trackCalc('chip');
       });
     });
 
@@ -720,8 +742,29 @@
       if (!btn) return;
       var action = btn.getAttribute('data-action');
       if (action === 'copy-link') copyLink();
-      if (action === 'print') window.print();
+      if (action === 'print') { track('print_click', { tab: state.tab }); window.print(); }
     });
+
+    // 자주 묻는 질문 펼침
+    $$('#faq details').forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        if (d.open) track('faq_open', { q: d.querySelector('summary') ? d.querySelector('summary').textContent.trim().slice(0, 40) : '' });
+      });
+    });
+
+    // 계산 근거(가이드) 열람
+    if ('IntersectionObserver' in window) {
+      var guide = $('#guide');
+      if (guide) {
+        var fired = false;
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting && !fired) { fired = true; track('guide_view', {}); io.disconnect(); }
+          });
+        }, { threshold: 0.3 });
+        io.observe(guide);
+      }
+    }
 
     // 언어
     var langBtn = $('#lang-toggle');
@@ -730,6 +773,7 @@
         state.lang = state.lang === 'ko' ? 'en' : 'ko';
         applyI18n();
         render();
+        track('lang_toggle', { lang: state.lang });
         try {
           var url = new URL(location.href);
           if (state.lang === 'en') url.searchParams.set('lang', 'en');
@@ -746,6 +790,7 @@
         state.theme = state.theme === 'auto' ? 'light' : (state.theme === 'light' ? 'dark' : 'auto');
         applyTheme();
         applyI18n();
+        track('theme_toggle', { theme: state.theme });
       });
     }
   }

@@ -167,7 +167,7 @@
 
     'footer.disclaimer.title': '이 계산기는 참고용입니다',
     'footer.disclaimer.body': '법령과 고시는 바뀔 수 있고, 개인의 통상임금 산정·수급 자격·감액은 고용센터 심사로 정해집니다. 확정 금액은 고용24(work24.go.kr) 모의계산이나 고용노동부 고객상담센터(1350)에서 확인하세요. 이 사이트는 정부 기관이 아니며, 어떤 기관과도 제휴 관계가 없습니다.',
-    'footer.privacy': '모든 계산은 브라우저 안에서만 이루어지며, 입력값을 서버로 보내거나 저장하지 않습니다. 공유 링크에는 입력값이 주소에 담깁니다.',
+    'footer.privacy': '모든 계산은 브라우저 안에서만 이루어지며, 계산기에 입력한 값(임금·개월)을 서버로 보내거나 저장하지 않습니다. 어떤 화면을 열었는지 같은 방문 통계만 Google Analytics로 익명 집계되며, 이 통계에는 입력값이 포함되지 않습니다. 공유 링크에는 입력값이 주소에 담깁니다.',
     'footer.basis': '기준일 2026-12-13 · 고용보험법 시행령 제95조·제95조의3·제104조의2, 남녀고용평등법 제19조·제19조의2, 소득세법 제12조',
     'footer.rights': '리브플랜 · 무료 도구',
     'footer.changelog': '변경 기록',
@@ -335,7 +335,7 @@
 
     'footer.disclaimer.title': 'This calculator is for planning only',
     'footer.disclaimer.body': 'Rules and caps change, and your employment centre decides the ordinary wage, eligibility and deductions. Confirm with the work24.go.kr simulator or the Ministry of Employment and Labour (1350). This site is not a government body and is not affiliated with any agency.',
-    'footer.privacy': 'Everything is calculated in your browser. Nothing you type is sent or stored. Shared links carry the inputs in the address.',
+    'footer.privacy': 'Everything is calculated in your browser. The wage and months you type are never sent or stored. Only anonymous visit statistics (which screen was opened, Google Analytics) are collected, and they never include your inputs. Shared links carry the inputs in the address.',
     'footer.basis': 'Basis 13 Dec 2026 · Enforcement Decree of the Employment Insurance Act arts. 95, 95-3, 104-2; Equal Employment Act arts. 19, 19-2; Income Tax Act art. 12',
     'footer.rights': 'LeavePlan · free tool',
     'footer.changelog': 'Changelog',
