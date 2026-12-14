@@ -613,6 +613,7 @@
     else if (state.tab === 'couple') renderCouple();
     else if (state.tab === 'reduce') renderReduce();
     else renderPlan();
+    drawCard(state.tab);
   }
 
   /* ── 탭 ───────────────────────────────────────────── */
@@ -734,13 +735,30 @@
   function summaryLine(label, value) { return '· ' + label + ': ' + value; }
 
   function resultTools(tab) {
-    return '<div class="result-tools">' +
-      '<button class="btn btn-primary btn-sm" type="button" data-action="copy-summary" data-tab="' + tab + '">' +
+    var copyBtn = '<button class="btn btn-primary btn-sm" type="button" data-action="copy-summary" data-tab="' + tab + '">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
       '<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h8"></path></svg>' +
-      '<span>' + esc(t('copy.summary')) + '</span></button>' +
+      '<span>' + esc(t('copy.summary')) + '</span></button>';
+    var saveBtn = '<button class="btn btn-ghost btn-sm" type="button" data-action="save-card" data-tab="' + tab + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle>' +
+      '<path d="M21 15l-4.5-4.5L7 20"></path></svg>' +
+      '<span>' + esc(t('card.save')) + '</span></button>';
+    var shareBtn = '';
+    if (shareOk) {
+      shareBtn = '<button class="btn btn-ghost btn-sm" type="button" data-action="share-card" data-tab="' + tab + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+        '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle>' +
+        '<circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"></path></svg>' +
+        '<span>' + esc(t('card.share')) + '</span></button>';
+    }
+    return '<div class="result-tools">' + copyBtn + saveBtn + shareBtn +
       '<span class="result-tools-hint">' + esc(t('copy.summaryHint')) + '</span>' +
-      '</div>';
+      '</div>' +
+      '<figure class="result-card">' +
+      '<canvas id="card-canvas-' + tab + '" width="1080" height="1350" role="img" aria-label="' + esc(t('card.title')) + '"></canvas>' +
+      '<figcaption>' + esc(t('card.hint')) + '</figcaption>' +
+      '</figure>';
   }
 
   function planCalc() {
@@ -913,6 +931,300 @@
     }
   }
 
+  /* ── 결과 이미지 카드 (Canvas) ──────────────────────
+     입력값(임금·개월)은 브라우저 밖으로 나가지 않는다. 캔버스로만 그린다. */
+  var CARD_FONT = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+  var shareOk = (function () {
+    try {
+      if (!navigator || !navigator.canShare || typeof File !== 'function' || typeof Blob !== 'function') return false;
+      var probe = new File([new Blob([new Uint8Array(1)])], 'x.png', { type: 'image/png' });
+      return !!navigator.canShare({ files: [probe] });
+    } catch (err) { return false; }
+  })();
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function fitFont(ctx, text, max, size, weight) {
+    var s = size;
+    var w = weight || '700';
+    do {
+      ctx.font = w + ' ' + s + 'px ' + CARD_FONT;
+      s -= 1;
+    } while (ctx.measureText(text).width > max && s > 15);
+  }
+
+  function fillFit(ctx, text, x, y, max, size, weight) {
+    fitFont(ctx, text, max, size || 19, weight || '600');
+    ctx.fillText(text, x, y);
+  }
+
+  function cardCtx(tab) {
+    var cv = $('#card-canvas-' + tab);
+    if (!cv || !cv.getContext) return null;
+    var ctx = cv.getContext('2d');
+    return ctx ? { cv: cv, ctx: ctx } : null;
+  }
+
+  function cardHead(ctx) {
+    var W = 1080, H = 1350;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fbf9f6';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#e6f2ee';
+    ctx.beginPath(); ctx.arc(950, 90, 250, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1c6e5a';
+    roundRect(ctx, 64, 64, 68, 68, 20); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 36px ' + CARD_FONT;
+    ctx.fillText('리', 88, 113);
+    ctx.fillStyle = '#1f2430';
+    ctx.font = '800 34px ' + CARD_FONT;
+    ctx.fillText(t('brand.name'), 152, 108);
+    ctx.fillStyle = '#5f6775';
+    fillFit(ctx, t('tab.' + state.tab) + ' · ' + t('card.basis'), 152, 138, 840, 19, '600');
+  }
+
+  function cardModel(tab) {
+    tab = tab || state.tab;
+    var m = { kicker: t('tab.' + tab), tiles: [], rows: [], sectionTitle: '' };
+
+    if (tab === 'single') {
+      var s = state.single;
+      if (!(s.wage >= 1) || !(s.months >= 1)) return null;
+      var months = Math.min(18, Math.round(s.months));
+      var prior = Math.min(17, Math.max(0, Math.round(s.prior)));
+      var plan = E.leavePlan({ wageWon: s.wage * 10000, months: months, priorMonths: prior, isSingleParent: s.single });
+      var low = lowestRow(plan.rows, 'amountWon');
+      m.headlineLabel = t('common.totalAmount');
+      m.headlineValue = money(plan.totalWon);
+      m.sub = t('summary.wage') + ' ' + manWon(s.wage * 10000, 0) + ' · ' + moLabel(plan.months) + ' · ' +
+        (s.single ? t('summary.singleParent') : t('summary.notSingleParent'));
+      m.tiles = [
+        [t('common.perMonthAvg'), manWon(plan.avgWon), t('common.replacement') + ' ' + pct(plan.replacement, 1)],
+        [t('summary.minMonth'), manWon(low.amountWon), monthLabel(low)],
+        [t('summary.wage'), manWon(s.wage * 10000, 0), prior > 0 ? t('summary.prior') + ' ' + moLabel(prior) : t('common.months') + ' ' + moLabel(plan.months)]
+      ];
+      m.sectionTitle = t('single.tableTitle');
+      m.rows = plan.rows.slice(0, 6).map(function (r) {
+        return [monthLabel(r), manWon(r.amountWon)];
+      });
+      if (plan.rows.length > 6) m.rows.push([t('common.totalAmount'), manWon(plan.totalWon)]);
+      return m;
+    }
+
+    if (tab === 'couple') {
+      var c = state.couple;
+      if (!(c.momWage >= 1) || !(c.dadWage >= 1)) return null;
+      var cp = E.couplePlan({
+        mom: { wageWon: c.momWage * 10000, months: c.momMonths, priorMonths: c.momPrior },
+        dad: { wageWon: c.dadWage * 10000, months: c.dadMonths, priorMonths: c.dadPrior }
+      });
+      m.headlineLabel = t('couple.householdTotal');
+      m.headlineValue = money(cp.householdTotalWon);
+      m.sub = t('couple.mom') + ' ' + manWon(c.momWage * 10000, 0) + ' · ' + moLabel(Math.round(c.momMonths)) +
+        ' / ' + t('couple.dad') + ' ' + manWon(c.dadWage * 10000, 0) + ' · ' + moLabel(Math.round(c.dadMonths));
+      m.tiles = [
+        [t('couple.momTotal'), manWon(cp.mom.totalWon), moLabel(Math.round(c.momMonths))],
+        [t('couple.dadTotal'), manWon(cp.dad.totalWon), moLabel(Math.round(c.dadMonths))],
+        [t('couple.common'), moLabel(cp.commonMonths), '']
+      ];
+      m.sectionTitle = t('couple.compareTitle');
+      var totalMonths = Math.round(c.total);
+      if (totalMonths >= 1) {
+        var res = E.bestSplits({
+          totalMonths: totalMonths, momWageWon: c.momWage * 10000, dadWageWon: c.dadWage * 10000,
+          momPriorMonths: c.momPrior, dadPriorMonths: c.dadPrior
+        });
+        m.rows = res.best.slice(0, 4).map(function (b) {
+          return [t('couple.momMonthsShort') + ' ' + b.momMonths + t('common.monthsUnit') + ' / ' +
+            t('couple.dadMonthsShort') + ' ' + b.dadMonths + t('common.monthsUnit'),
+            manWon(b.householdWon)];
+        });
+        if (res.spreadWon > 0) m.rows.push([t('couple.spread'), manWon(res.spreadWon)]);
+      }
+      return m;
+    }
+
+    if (tab === 'reduce') {
+      var r = state.reduce;
+      if (!(r.wage >= 1)) return null;
+      var rp = E.reductionPlan({
+        wageWon: r.wage * 10000, beforeHours: r.before, afterHours: r.after,
+        companyPayWon: r.company === '' ? undefined : r.company * 10000
+      });
+      if (!rp.valid) return null;
+      m.headlineLabel = t('reduce.totalTitle');
+      m.headlineValue = money(rp.totalWon);
+      m.sub = t('summary.wage') + ' ' + manWon(r.wage * 10000, 0) + ' · ' + r.before + '→' + hrLabel(r.after) +
+        ' · ' + t('reduce.ratioTitle') + ' ' + pct(rp.ratio, 1);
+      m.tiles = [
+        [t('reduce.govTitle'), manWon(rp.govWon), ''],
+        [t('reduce.companyTitle'), manWon(rp.companyWon), ''],
+        [t('reduce.ratioTitle'), pct(rp.ratio, 1), t('reduce.totalTitle')]
+      ];
+      m.sectionTitle = t('reduce.govTitle');
+      m.rows = [
+        [t('reduce.firstPart'), manWon(rp.firstPartWon)],
+        [t('reduce.restPart'), manWon(rp.restPartWon)],
+        [t('common.totalAmount'), manWon(rp.govWon)],
+        [t('reduce.companyTitle'), manWon(rp.companyWon)]
+      ];
+      return m;
+    }
+
+    var p = state.plan;
+    if (!(p.momWage >= 1) || !(p.dadWage >= 1)) return null;
+    if (p.momReduce > 0 && (p.momAfter < 15 || p.momAfter > 35)) return null;
+    var calc = planCalc();
+    var tl = calc.timeline;
+    var lowRow = lowestRow(tl.rows, 'householdWon');
+    m.headlineLabel = t('plan.totalIncome');
+    m.headlineValue = money(tl.totalHouseholdWon);
+    var momPart = t('plan.mom') + ' ' + manWon(p.momWage * 10000, 0) + ' ' + moLabel(p.momLeave) +
+      (p.momReduce > 0 ? ' + ' + t('plan.phaseReduce') + ' ' + moLabel(p.momReduce) : '');
+    var dadPart = p.dadLeave > 0
+      ? t('plan.dad') + ' ' + manWon(p.dadWage * 10000, 0) + ' ' + moLabel(p.dadLeave) : '';
+    m.sub = dadPart ? momPart + ' / ' + dadPart : momPart;
+    m.tiles = [
+      [t('plan.baseline'), manWon(tl.baselineWon), ''],
+      [t('plan.gap'), manWon(tl.gapWon), tl.baselineWon > 0 ? pct(tl.gapWon / tl.baselineWon, 0) : ''],
+      [t('plan.minMonth'), manWon(tl.minWon), monthLabel(lowRow)]
+    ];
+    m.sectionTitle = t('plan.tableTitle');
+    m.rows = tl.rows.slice(0, 6).map(function (row) {
+      return [monthLabel(row.month), manWon(row.householdWon)];
+    });
+    if (tl.rows.length > 6) m.rows.push([t('plan.totalIncome'), manWon(tl.totalHouseholdWon)]);
+    return m;
+  }
+
+  function drawCard(tab) {
+    tab = tab || state.tab;
+    var box = cardCtx(tab);
+    if (!box) return;
+    var ctx = box.ctx;
+    cardHead(ctx);
+    var m = cardModel(tab);
+    if (!m) {
+      ctx.fillStyle = '#5f6775';
+      ctx.font = '700 30px ' + CARD_FONT;
+      ctx.fillText(t('card.title') + ' — ' + t('common.invalidWage'), 64, 260);
+      return;
+    }
+
+    ctx.fillStyle = '#5f6775';
+    fillFit(ctx, m.headlineLabel, 64, 226, 950, 26, '700');
+    ctx.fillStyle = '#0e4237';
+    fitFont(ctx, m.headlineValue, 950, 64, '800');
+    ctx.fillText(m.headlineValue, 64, 300);
+    ctx.fillStyle = '#4a515e';
+    fillFit(ctx, m.sub, 64, 348, 950, 23, '500');
+
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, 64, 388, 952, 236, 24); ctx.fill();
+    ctx.strokeStyle = '#e6e0d7'; ctx.lineWidth = 2;
+    roundRect(ctx, 64, 388, 952, 236, 24); ctx.stroke();
+    m.tiles.forEach(function (tile, i) {
+      var x = 100 + i * 312;
+      ctx.fillStyle = '#6b7468';
+      fillFit(ctx, tile[0], x, 438, 280, 20, '700');
+      ctx.fillStyle = i === 2 ? '#b4622a' : '#1f2430';
+      fitFont(ctx, tile[1], 280, 38, '800');
+      ctx.fillText(tile[1], x, 496);
+      ctx.fillStyle = '#6b7468';
+      fillFit(ctx, tile[2] || '', x, 542, 280, 19, '500');
+    });
+
+    ctx.fillStyle = '#1f2430';
+    fillFit(ctx, m.sectionTitle, 64, 700, 950, 29, '800');
+
+    m.rows.forEach(function (row, i) {
+      var y = 752 + i * 48;
+      ctx.fillStyle = '#5f6775';
+      fillFit(ctx, row[0], 64, y, 640, 23, '500');
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1f2430';
+      fitFont(ctx, row[1], 300, 24, '800');
+      ctx.fillText(row[1], 1016, y);
+      ctx.textAlign = 'left';
+    });
+
+    ctx.strokeStyle = '#e6e0d7';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(64, 1130); ctx.lineTo(1016, 1130); ctx.stroke();
+    ctx.fillStyle = '#4a515e';
+    ctx.font = '600 21px ' + CARD_FONT;
+    ctx.fillText(t('card.basis') + ' · ' + t('brand.tagline'), 64, 1172);
+    ctx.fillStyle = '#5f6775';
+    fillFit(ctx, t('card.note'), 64, 1208, 950, 19, '500');
+    ctx.fillStyle = '#9b9a95';
+    ctx.font = '500 19px ' + CARD_FONT;
+    ctx.fillText('jkjh4214-art.github.io/leaveplan', 64, 1246);
+  }
+
+  function cardFileName(tab) {
+    tab = tab || state.tab;
+    var names = { single: '한사람', couple: '부부', reduce: '단축근무', plan: '휴직단축' };
+    return '리브플랜-' + (names[tab] || '결과') + '.png';
+  }
+
+  function saveCardImage(tab) {
+    var box = cardCtx(tab);
+    if (!box) return;
+    var name = cardFileName(tab);
+    var done = function () { flash(t('card.saved')); track('save_card_click', { tab: tab }); };
+    var fail = function () { flash(t('card.blocked')); };
+    if (box.cv.toBlob) {
+      box.cv.toBlob(function (blob) {
+        if (!blob) { fail(); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        done();
+      }, 'image/png');
+      return;
+    }
+    try {
+      var data = box.cv.toDataURL('image/png');
+      var a2 = document.createElement('a');
+      a2.href = data;
+      a2.download = name;
+      document.body.appendChild(a2);
+      a2.click();
+      document.body.removeChild(a2);
+      done();
+    } catch (err) { fail(); }
+  }
+
+  function shareCardImage(tab) {
+    var box = cardCtx(tab);
+    if (!box || !box.cv.toBlob) return;
+    box.cv.toBlob(function (blob) {
+      if (!blob) return;
+      var file = new File([blob], cardFileName(tab), { type: 'image/png' });
+      if (!navigator.canShare || !navigator.canShare({ files: [file] })) { saveCardImage(tab); return; }
+      var text = summaryText(tab);
+      navigator.share({
+        files: [file],
+        title: t('brand.name') + ' — ' + t('tab.' + tab),
+        text: text || t('brand.tagline')
+      }).then(function () { track('share_card_click', { tab: tab }); }, function () {});
+    }, 'image/png');
+  }
+
   /* ── 테마 ─────────────────────────────────────────── */
 
   function applyTheme() {
@@ -991,6 +1303,8 @@
       var action = btn.getAttribute('data-action');
       if (action === 'copy-link') copyLink();
       if (action === 'copy-summary') copySummary(btn.getAttribute('data-tab') || state.tab);
+      if (action === 'save-card') saveCardImage(btn.getAttribute('data-tab') || state.tab);
+      if (action === 'share-card') shareCardImage(btn.getAttribute('data-tab') || state.tab);
       if (action === 'print') { track('print_click', { tab: state.tab }); window.print(); }
     });
 

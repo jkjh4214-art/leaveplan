@@ -85,6 +85,15 @@
     'summary.prior': '기존 사용',
     'prior.badge': '기존 {n}개월 사용 · 누적 {a}~{b}개월차 적용',
 
+    'card.title': '결과 이미지',
+    'card.save': '결과 이미지 저장',
+    'card.share': '공유하기',
+    'card.saved': '결과 이미지를 저장했습니다.',
+    'card.blocked': '이미지 저장이 막혔습니다. 화면을 캡처해 주세요.',
+    'card.hint': '이미지는 휴대폰 갤러리·PC 다운로드 폴더에 저장됩니다. 입력값은 서버로 보내지 않습니다.',
+    'card.basis': '2026년 기준',
+    'card.note': '세전 참고용입니다. 확정 금액은 고용24·고용노동부 1350에서 확인하세요.',
+
     'single.title': '한 사람이 육아휴직을 쓸 때',
     'single.desc': '월 통상임금과 휴직 개월을 넣으면 개월차별 지급액과 총액이 나옵니다.',
     'single.singleParent': '한부모 근로자',
@@ -281,6 +290,15 @@
     'summary.notSingleParent': 'not a single parent',
     'summary.prior': 'Already taken',
     'prior.badge': '{n} months already used · cumulative months {a}–{b}',
+
+    'card.title': 'Result image',
+    'card.save': 'Save result image',
+    'card.share': 'Share',
+    'card.saved': 'Result image saved.',
+    'card.blocked': 'Saving the image was blocked. Please take a screenshot.',
+    'card.hint': 'The image is saved to your phone gallery or downloads folder. Nothing you typed is sent to a server.',
+    'card.basis': '2026 basis',
+    'card.note': 'Before-tax estimate. Confirm with work24.go.kr or call 1350.',
 
     'single.title': 'One parent on parental leave',
     'single.desc': 'Enter the monthly ordinary wage and the months taken to see each month and the total.',
