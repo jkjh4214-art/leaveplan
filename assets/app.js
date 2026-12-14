@@ -1011,7 +1011,7 @@
       m.tiles = [
         [t('common.perMonthAvg'), manWon(plan.avgWon), t('common.replacement') + ' ' + pct(plan.replacement, 1)],
         [t('summary.minMonth'), manWon(low.amountWon), monthLabel(low)],
-        [t('summary.wage'), manWon(s.wage * 10000, 0), prior > 0 ? t('summary.prior') + ' ' + moLabel(prior) : t('common.months') + ' ' + moLabel(plan.months)]
+        [t('summary.wage'), manWon(s.wage * 10000, 0), prior > 0 ? t('summary.prior') + ' ' + moLabel(prior) : moLabel(plan.months)]
       ];
       m.sectionTitle = t('single.tableTitle');
       m.rows = plan.rows.slice(0, 6).map(function (r) {
