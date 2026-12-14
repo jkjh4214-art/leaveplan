@@ -981,10 +981,11 @@
     ctx.fillStyle = '#e6f2ee';
     ctx.beginPath(); ctx.arc(950, 90, 250, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#1c6e5a';
-    roundRect(ctx, 64, 64, 68, 68, 20); ctx.fill();
+    roundRect(ctx, 64, 64, 68, 68, 18); ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 36px ' + CARD_FONT;
-    ctx.fillText('리', 88, 113);
+    ctx.font = '800 34px ' + CARD_FONT;
+    var chipW = ctx.measureText('리').width;
+    ctx.fillText('리', 64 + (68 - chipW) / 2, 64 + 47);
     ctx.fillStyle = '#1f2430';
     ctx.font = '800 34px ' + CARD_FONT;
     ctx.fillText(t('brand.name'), 152, 108);
